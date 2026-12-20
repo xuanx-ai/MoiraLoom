@@ -6,6 +6,8 @@ MoiraLoom is an open-source framework for multi-agent simulations. Its goal is t
 
 **Status: project scaffold.** You can install the Python package, inspect CLI help and version information, and run smoke tests. The simulation runtime and playable example are still planned.
 
+[Framework architecture](docs/target-architecture.md)
+
 ## First example · One House
 
 A broker reports an offer of 930,000. Who heard the claim? Was a formal offer submitted? Which offers can the seller accept now? With one listing, five roles and seven days, this example will explore the difference between messages, beliefs and world facts.
