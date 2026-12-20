@@ -43,7 +43,8 @@ from moiraloom.world.changes import (
     ReplaceComponent,
     ReplaceRelation,
 )
-from scenarios import MAIN, property_market, supply, transfer, water
+
+from .scenarios import MAIN, property_market, supply, transfer, water
 
 
 @pytest.fixture(params=["bucket", "map"])

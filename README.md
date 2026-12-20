@@ -4,22 +4,27 @@ English · [简体中文](README.zh-CN.md)
 
 MoiraLoom is an open-source framework for multi-agent simulations. Its goal is to let humans and AI act in a shared, evolving world where each participant has limited information and authority.
 
-**Status: project scaffold.** You can install the Python package, inspect CLI help and version information, and run smoke tests. The simulation runtime and playable example are still planned.
+**Status: offline prototype.** The package supports world state, role-specific observations, controller requests and in-memory world management.
 
-[Framework architecture](docs/target-architecture.md)
+[Framework architecture](docs/target-architecture.md) · [Market scenario (Chinese)](docs/real-estate-market.zh-CN.md)
 
-## First example · One House
+## One House
 
-A broker reports an offer of 930,000. Who heard the claim? Was a formal offer submitted? Which offers can the seller accept now? With one listing, five roles and seven days, this example will explore the difference between messages, beliefs and world facts.
+A broker claims another buyer has offered 930,000. Your lease ends in 60 days. Compare six homes across three neighborhoods, submit an offer or play a seller and adjust asking prices. Each player has an independent market. The sample supports pause and resume within a process. Eight deterministic mock agents act after each player turn. Live model integration, time progression and settlement are still planned.
 
-[One House](examples/one_house/) is a teaching example. The planned standalone game 众生局 will have its own gameplay code and release cycle.
+[Run the example](examples/one_house/) from the checkout with `python -m examples.one_house --chat-demo`. The standalone game 众生局 remains a separate project.
+
+[Communication acceptance and demos (Chinese)](docs/communication-acceptance.zh-CN.md)
 
 ## Local development
+
+The example and agent tests require access to AgentEval or its agent-runtime 0.1.0 wheel. [Integration notes](docs/agent-runtime.zh-CN.md).
 
 Use Python 3.10 or later. Run these commands from the repository root in Windows PowerShell.
 
 ```powershell
 python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install "git+https://github.com/sunpcn/netlive-cowork-eval.git@137baebb00931c262fa1af670e2232388ea7978d#subdirectory=packages/agent-runtime"
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 .\.venv\Scripts\python.exe -m moiraloom --help
 .\.venv\Scripts\python.exe -m moiraloom --version

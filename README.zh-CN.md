@@ -4,22 +4,27 @@
 
 MoiraLoom 是一个开放式多主体交互仿真框架，目标是让人类与 AI 在同一个持续变化的世界中，依据各自有限的信息和权限做决定。
 
-**当前进度：工程骨架。** 可安装 Python 包、查看命令行帮助和版本、运行冒烟测试。仿真运行时和可玩样例尚未实现。
+**当前进度：离线原型。** 已支持世界状态、角色观察、控制器请求和进程内多世界管理。
 
-[框架整体架构](docs/target-architecture.zh-CN.md)
+[框架整体架构](docs/target-architecture.zh-CN.md) · [房地产市场案例](docs/real-estate-market.zh-CN.md)
 
-## 第一个样例 · One House（一套房）
+## One House（一套房）
 
-中介说有人出价 93 万。谁听到了这句话？是否真的有人正式报价？卖家现在能接受哪份报价？这三个问题的答案可能不同。样例将用一套房、五个角色和七天期限，展示消息、角色认知和世界事实之间的区别。
+中介说有人出价 93 万，你的租约还有 60 天到期。可以比较三个小区的六套房，以买家身份报价，或扮演卖家调整挂牌价。每位玩家拥有独立市场，可在进程内暂停和恢复。每次操作后，另外八个角色由规则驱动的 Mock Agent 依次行动。尚未接入真实模型、时间推进或交易结算。
 
-[One House](examples/one_house/) 是框架的教学样例。「众生局」是计划独立发行的游戏，玩法和发行代码独立维护。
+安装后在仓库根目录执行 `python -m examples.one_house --chat-demo`。[查看交互示例](examples/one_house/)。「众生局」仍作为独立游戏规划。
+
+[通信模块验收与演示](docs/communication-acceptance.zh-CN.md)
 
 ## 本地开发
+
+示例和 Agent 测试需要访问 AgentEval 仓库，或从交付的 agent-runtime 0.1.0 wheel 安装。[接入与验证说明](docs/agent-runtime.zh-CN.md)。
 
 在仓库根目录使用 Python 3.10 或更高版本。以下命令适用于 Windows PowerShell。
 
 ```powershell
 python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install "git+https://github.com/sunpcn/netlive-cowork-eval.git@137baebb00931c262fa1af670e2232388ea7978d#subdirectory=packages/agent-runtime"
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 .\.venv\Scripts\python.exe -m moiraloom --help
 .\.venv\Scripts\python.exe -m moiraloom --version

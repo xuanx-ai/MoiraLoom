@@ -1,7 +1,9 @@
-# Real estate / 房产交易
+# Real estate / 房地产市场
 
-This scenario will own initial conditions, offer validity, budgets, settlement and role policies. The framework must remain independent of housing concepts.
+[案例设计](../../docs/real-estate-market.zh-CN.md) · [运行 One House](../../examples/one_house/)
 
-场景负责初值、报价有效性、预算、结算和角色策略。卖家接受时重新校验交易条件，成交后一次完成产权转移、买卖双方收付款、卖方承担的 2% 佣金划转和其他报价失效。到期未成交则不划款。
+The MARKET template builds a fresh six-listing world for each player. The host handles ownership of the session and role binding. This package provides starting facts, observation policy, offer recording and repricing.
 
-Planned example / 计划样例：[One House](../../examples/one_house/)。
+本场景独立于框架核心。报价只登记意图，不锁定资金，也不改变产权。场景中的买家本人和对应卖家可见报价。租期、传闻和开场陈述为静态信息，未接入时间推进和外部模型。
+
+`CHAT_MARKET` 在原有 `MARKET` 基础上增加 M1 与各角色的私聊、M1 和 A 的 H1 谈判群以及市场公告。房产策略独立决定报价的可见性。通信与报价共用世界版本，每回合只执行一项动作。详见[交互说明](../../examples/one_house/README.md)。
