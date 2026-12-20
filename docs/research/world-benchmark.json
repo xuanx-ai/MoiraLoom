@@ -1,0 +1,730 @@
+{
+  "python": "3.10.11",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "immutables": "0.21",
+  "rounds": 5,
+  "summary": [
+    {
+      "case": "market",
+      "backend": "bucket",
+      "setup_ms": 63.221,
+      "commits_s": 2577.325,
+      "p95_ms": 0.596,
+      "restore_ms": 50.012,
+      "extra_mib": 8.051,
+      "peak_mib": 11.547
+    },
+    {
+      "case": "market",
+      "backend": "map",
+      "setup_ms": 57.627,
+      "commits_s": 4836.942,
+      "p95_ms": 0.298,
+      "restore_ms": 45.288,
+      "extra_mib": 1.275,
+      "peak_mib": 4.713
+    },
+    {
+      "case": "branches",
+      "backend": "bucket",
+      "setup_ms": 96.028,
+      "commits_s": 4459.775,
+      "p95_ms": 0.361,
+      "restore_ms": 82.485,
+      "extra_mib": 1.874,
+      "peak_mib": 6.25
+    },
+    {
+      "case": "branches",
+      "backend": "map",
+      "setup_ms": 84.795,
+      "commits_s": 6975.743,
+      "p95_ms": 0.171,
+      "restore_ms": 75.559,
+      "extra_mib": 0.141,
+      "peak_mib": 4.457
+    },
+    {
+      "case": "hotspot",
+      "backend": "bucket",
+      "setup_ms": 87.537,
+      "commits_s": 2304.732,
+      "p95_ms": 1.027,
+      "restore_ms": 65.32,
+      "extra_mib": 36.546,
+      "peak_mib": 40.808
+    },
+    {
+      "case": "hotspot",
+      "backend": "map",
+      "setup_ms": 90.427,
+      "commits_s": 2639.85,
+      "p95_ms": 0.749,
+      "restore_ms": 65.632,
+      "extra_mib": 32.639,
+      "peak_mib": 36.832
+    }
+  ],
+  "rows": [
+    {
+      "case": "market",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 0,
+      "setup_ms": 63.2213,
+      "commits_s": 2062.4935547076416,
+      "p95_ms": 0.949,
+      "restore_ms": 49.8951,
+      "snapshot_bytes": 516613,
+      "digests": [
+        "7d76b28a0de655d8b1bd8a45a8201eb170d371d3f61cb4de724d6ff721dc988a"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "market",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 0,
+      "setup_ms": 70.4902,
+      "commits_s": 4415.848757180067,
+      "p95_ms": 0.3193,
+      "restore_ms": 49.0731,
+      "snapshot_bytes": 516613,
+      "digests": [
+        "7d76b28a0de655d8b1bd8a45a8201eb170d371d3f61cb4de724d6ff721dc988a"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "market",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 1,
+      "setup_ms": 57.6265,
+      "commits_s": 4836.942145637305,
+      "p95_ms": 0.2977,
+      "restore_ms": 44.9055,
+      "snapshot_bytes": 516613,
+      "digests": [
+        "7d76b28a0de655d8b1bd8a45a8201eb170d371d3f61cb4de724d6ff721dc988a"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "market",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 1,
+      "setup_ms": 67.3684,
+      "commits_s": 2577.324777152016,
+      "p95_ms": 0.596,
+      "restore_ms": 52.6995,
+      "snapshot_bytes": 516613,
+      "digests": [
+        "7d76b28a0de655d8b1bd8a45a8201eb170d371d3f61cb4de724d6ff721dc988a"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "market",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 2,
+      "setup_ms": 58.9675,
+      "commits_s": 2849.852831818607,
+      "p95_ms": 0.5144,
+      "restore_ms": 46.3182,
+      "snapshot_bytes": 516613,
+      "digests": [
+        "7d76b28a0de655d8b1bd8a45a8201eb170d371d3f61cb4de724d6ff721dc988a"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "market",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 2,
+      "setup_ms": 57.8502,
+      "commits_s": 5098.301628270083,
+      "p95_ms": 0.2602,
+      "restore_ms": 44.0914,
+      "snapshot_bytes": 516613,
+      "digests": [
+        "7d76b28a0de655d8b1bd8a45a8201eb170d371d3f61cb4de724d6ff721dc988a"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "market",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 3,
+      "setup_ms": 56.3423,
+      "commits_s": 4454.591012862632,
+      "p95_ms": 0.3268,
+      "restore_ms": 48.8416,
+      "snapshot_bytes": 516613,
+      "digests": [
+        "7d76b28a0de655d8b1bd8a45a8201eb170d371d3f61cb4de724d6ff721dc988a"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "market",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 3,
+      "setup_ms": 56.926,
+      "commits_s": 2748.220098077105,
+      "p95_ms": 0.5867,
+      "restore_ms": 50.0116,
+      "snapshot_bytes": 516613,
+      "digests": [
+        "7d76b28a0de655d8b1bd8a45a8201eb170d371d3f61cb4de724d6ff721dc988a"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "market",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 4,
+      "setup_ms": 67.0254,
+      "commits_s": 2496.3675901276465,
+      "p95_ms": 0.74,
+      "restore_ms": 53.93,
+      "snapshot_bytes": 516613,
+      "digests": [
+        "7d76b28a0de655d8b1bd8a45a8201eb170d371d3f61cb4de724d6ff721dc988a"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "market",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 4,
+      "setup_ms": 56.5046,
+      "commits_s": 4943.974723929224,
+      "p95_ms": 0.2444,
+      "restore_ms": 45.2877,
+      "snapshot_bytes": 516613,
+      "digests": [
+        "7d76b28a0de655d8b1bd8a45a8201eb170d371d3f61cb4de724d6ff721dc988a"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "market",
+      "backend": "map",
+      "mode": "memory",
+      "iteration": 5,
+      "setup_ms": 201.4365,
+      "commits_s": 1690.5724172544046,
+      "p95_ms": 0.8368,
+      "restore_ms": 43.9491,
+      "snapshot_bytes": 516613,
+      "digests": [
+        "7d76b28a0de655d8b1bd8a45a8201eb170d371d3f61cb4de724d6ff721dc988a"
+      ],
+      "peak_mib": 4.71295166015625,
+      "extra_mib": 1.2748727798461914
+    },
+    {
+      "case": "market",
+      "backend": "bucket",
+      "mode": "memory",
+      "iteration": 5,
+      "setup_ms": 225.5347,
+      "commits_s": 1238.2738849005075,
+      "p95_ms": 1.41,
+      "restore_ms": 47.974,
+      "snapshot_bytes": 516613,
+      "digests": [
+        "7d76b28a0de655d8b1bd8a45a8201eb170d371d3f61cb4de724d6ff721dc988a"
+      ],
+      "peak_mib": 11.547139167785645,
+      "extra_mib": 8.051403999328613
+    },
+    {
+      "case": "branches",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 0,
+      "setup_ms": 94.0701,
+      "commits_s": 4459.77492073447,
+      "p95_ms": 0.361,
+      "restore_ms": 82.9518,
+      "snapshot_bytes": 699437,
+      "digests": [
+        "b7580bf17c51abc136f04226ca93450e9541f0b9998b483f2c08261571db1316",
+        "0dc3391228731422ecffacb13b0e7b4f88923533e42125c146cccf06d5954b55",
+        "c77716f93bb511e6805169dc11fa762933c52b394e3f341638a429a89078b113",
+        "94b962762c140a16b54dc48e4d2b395d2e94ca4af9ca4ca86431c61a588ef8f6",
+        "b80ec72321c553556bec33ffe9ab8c15846eaca01fad13b57d71f4482f2d60ea",
+        "e825906524ce8e9cfa0eca30b99fc2bf1cf45315c6561afddda282f09ad3a06c",
+        "00e59f58c4283b67c77740a682799e113c457cbe8c69133003a962bc3e311242",
+        "1e7b6f9e94ff3a0accece495fbda9fd4db4676cd20554d56a700fde8caca2c30"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "branches",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 0,
+      "setup_ms": 82.8688,
+      "commits_s": 7297.397451611983,
+      "p95_ms": 0.1857,
+      "restore_ms": 75.5593,
+      "snapshot_bytes": 699437,
+      "digests": [
+        "b7580bf17c51abc136f04226ca93450e9541f0b9998b483f2c08261571db1316",
+        "0dc3391228731422ecffacb13b0e7b4f88923533e42125c146cccf06d5954b55",
+        "c77716f93bb511e6805169dc11fa762933c52b394e3f341638a429a89078b113",
+        "94b962762c140a16b54dc48e4d2b395d2e94ca4af9ca4ca86431c61a588ef8f6",
+        "b80ec72321c553556bec33ffe9ab8c15846eaca01fad13b57d71f4482f2d60ea",
+        "e825906524ce8e9cfa0eca30b99fc2bf1cf45315c6561afddda282f09ad3a06c",
+        "00e59f58c4283b67c77740a682799e113c457cbe8c69133003a962bc3e311242",
+        "1e7b6f9e94ff3a0accece495fbda9fd4db4676cd20554d56a700fde8caca2c30"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "branches",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 1,
+      "setup_ms": 84.7948,
+      "commits_s": 6734.963404944936,
+      "p95_ms": 0.2373,
+      "restore_ms": 90.3147,
+      "snapshot_bytes": 699437,
+      "digests": [
+        "b7580bf17c51abc136f04226ca93450e9541f0b9998b483f2c08261571db1316",
+        "0dc3391228731422ecffacb13b0e7b4f88923533e42125c146cccf06d5954b55",
+        "c77716f93bb511e6805169dc11fa762933c52b394e3f341638a429a89078b113",
+        "94b962762c140a16b54dc48e4d2b395d2e94ca4af9ca4ca86431c61a588ef8f6",
+        "b80ec72321c553556bec33ffe9ab8c15846eaca01fad13b57d71f4482f2d60ea",
+        "e825906524ce8e9cfa0eca30b99fc2bf1cf45315c6561afddda282f09ad3a06c",
+        "00e59f58c4283b67c77740a682799e113c457cbe8c69133003a962bc3e311242",
+        "1e7b6f9e94ff3a0accece495fbda9fd4db4676cd20554d56a700fde8caca2c30"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "branches",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 1,
+      "setup_ms": 96.0281,
+      "commits_s": 5161.37357054146,
+      "p95_ms": 0.2432,
+      "restore_ms": 82.4848,
+      "snapshot_bytes": 699437,
+      "digests": [
+        "b7580bf17c51abc136f04226ca93450e9541f0b9998b483f2c08261571db1316",
+        "0dc3391228731422ecffacb13b0e7b4f88923533e42125c146cccf06d5954b55",
+        "c77716f93bb511e6805169dc11fa762933c52b394e3f341638a429a89078b113",
+        "94b962762c140a16b54dc48e4d2b395d2e94ca4af9ca4ca86431c61a588ef8f6",
+        "b80ec72321c553556bec33ffe9ab8c15846eaca01fad13b57d71f4482f2d60ea",
+        "e825906524ce8e9cfa0eca30b99fc2bf1cf45315c6561afddda282f09ad3a06c",
+        "00e59f58c4283b67c77740a682799e113c457cbe8c69133003a962bc3e311242",
+        "1e7b6f9e94ff3a0accece495fbda9fd4db4676cd20554d56a700fde8caca2c30"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "branches",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 2,
+      "setup_ms": 96.3302,
+      "commits_s": 4704.706176397077,
+      "p95_ms": 0.3034,
+      "restore_ms": 78.9049,
+      "snapshot_bytes": 699437,
+      "digests": [
+        "b7580bf17c51abc136f04226ca93450e9541f0b9998b483f2c08261571db1316",
+        "0dc3391228731422ecffacb13b0e7b4f88923533e42125c146cccf06d5954b55",
+        "c77716f93bb511e6805169dc11fa762933c52b394e3f341638a429a89078b113",
+        "94b962762c140a16b54dc48e4d2b395d2e94ca4af9ca4ca86431c61a588ef8f6",
+        "b80ec72321c553556bec33ffe9ab8c15846eaca01fad13b57d71f4482f2d60ea",
+        "e825906524ce8e9cfa0eca30b99fc2bf1cf45315c6561afddda282f09ad3a06c",
+        "00e59f58c4283b67c77740a682799e113c457cbe8c69133003a962bc3e311242",
+        "1e7b6f9e94ff3a0accece495fbda9fd4db4676cd20554d56a700fde8caca2c30"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "branches",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 2,
+      "setup_ms": 82.2664,
+      "commits_s": 7544.723114556011,
+      "p95_ms": 0.1676,
+      "restore_ms": 72.9757,
+      "snapshot_bytes": 699437,
+      "digests": [
+        "b7580bf17c51abc136f04226ca93450e9541f0b9998b483f2c08261571db1316",
+        "0dc3391228731422ecffacb13b0e7b4f88923533e42125c146cccf06d5954b55",
+        "c77716f93bb511e6805169dc11fa762933c52b394e3f341638a429a89078b113",
+        "94b962762c140a16b54dc48e4d2b395d2e94ca4af9ca4ca86431c61a588ef8f6",
+        "b80ec72321c553556bec33ffe9ab8c15846eaca01fad13b57d71f4482f2d60ea",
+        "e825906524ce8e9cfa0eca30b99fc2bf1cf45315c6561afddda282f09ad3a06c",
+        "00e59f58c4283b67c77740a682799e113c457cbe8c69133003a962bc3e311242",
+        "1e7b6f9e94ff3a0accece495fbda9fd4db4676cd20554d56a700fde8caca2c30"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "branches",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 3,
+      "setup_ms": 92.2184,
+      "commits_s": 6925.4325690108535,
+      "p95_ms": 0.1705,
+      "restore_ms": 69.7743,
+      "snapshot_bytes": 699437,
+      "digests": [
+        "b7580bf17c51abc136f04226ca93450e9541f0b9998b483f2c08261571db1316",
+        "0dc3391228731422ecffacb13b0e7b4f88923533e42125c146cccf06d5954b55",
+        "c77716f93bb511e6805169dc11fa762933c52b394e3f341638a429a89078b113",
+        "94b962762c140a16b54dc48e4d2b395d2e94ca4af9ca4ca86431c61a588ef8f6",
+        "b80ec72321c553556bec33ffe9ab8c15846eaca01fad13b57d71f4482f2d60ea",
+        "e825906524ce8e9cfa0eca30b99fc2bf1cf45315c6561afddda282f09ad3a06c",
+        "00e59f58c4283b67c77740a682799e113c457cbe8c69133003a962bc3e311242",
+        "1e7b6f9e94ff3a0accece495fbda9fd4db4676cd20554d56a700fde8caca2c30"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "branches",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 3,
+      "setup_ms": 96.8189,
+      "commits_s": 3791.1884487226953,
+      "p95_ms": 0.4418,
+      "restore_ms": 93.9428,
+      "snapshot_bytes": 699437,
+      "digests": [
+        "b7580bf17c51abc136f04226ca93450e9541f0b9998b483f2c08261571db1316",
+        "0dc3391228731422ecffacb13b0e7b4f88923533e42125c146cccf06d5954b55",
+        "c77716f93bb511e6805169dc11fa762933c52b394e3f341638a429a89078b113",
+        "94b962762c140a16b54dc48e4d2b395d2e94ca4af9ca4ca86431c61a588ef8f6",
+        "b80ec72321c553556bec33ffe9ab8c15846eaca01fad13b57d71f4482f2d60ea",
+        "e825906524ce8e9cfa0eca30b99fc2bf1cf45315c6561afddda282f09ad3a06c",
+        "00e59f58c4283b67c77740a682799e113c457cbe8c69133003a962bc3e311242",
+        "1e7b6f9e94ff3a0accece495fbda9fd4db4676cd20554d56a700fde8caca2c30"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "branches",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 4,
+      "setup_ms": 90.5295,
+      "commits_s": 4185.427518531961,
+      "p95_ms": 0.4188,
+      "restore_ms": 78.2778,
+      "snapshot_bytes": 699437,
+      "digests": [
+        "b7580bf17c51abc136f04226ca93450e9541f0b9998b483f2c08261571db1316",
+        "0dc3391228731422ecffacb13b0e7b4f88923533e42125c146cccf06d5954b55",
+        "c77716f93bb511e6805169dc11fa762933c52b394e3f341638a429a89078b113",
+        "94b962762c140a16b54dc48e4d2b395d2e94ca4af9ca4ca86431c61a588ef8f6",
+        "b80ec72321c553556bec33ffe9ab8c15846eaca01fad13b57d71f4482f2d60ea",
+        "e825906524ce8e9cfa0eca30b99fc2bf1cf45315c6561afddda282f09ad3a06c",
+        "00e59f58c4283b67c77740a682799e113c457cbe8c69133003a962bc3e311242",
+        "1e7b6f9e94ff3a0accece495fbda9fd4db4676cd20554d56a700fde8caca2c30"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "branches",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 4,
+      "setup_ms": 92.4237,
+      "commits_s": 6975.7429438725185,
+      "p95_ms": 0.1391,
+      "restore_ms": 76.5828,
+      "snapshot_bytes": 699437,
+      "digests": [
+        "b7580bf17c51abc136f04226ca93450e9541f0b9998b483f2c08261571db1316",
+        "0dc3391228731422ecffacb13b0e7b4f88923533e42125c146cccf06d5954b55",
+        "c77716f93bb511e6805169dc11fa762933c52b394e3f341638a429a89078b113",
+        "94b962762c140a16b54dc48e4d2b395d2e94ca4af9ca4ca86431c61a588ef8f6",
+        "b80ec72321c553556bec33ffe9ab8c15846eaca01fad13b57d71f4482f2d60ea",
+        "e825906524ce8e9cfa0eca30b99fc2bf1cf45315c6561afddda282f09ad3a06c",
+        "00e59f58c4283b67c77740a682799e113c457cbe8c69133003a962bc3e311242",
+        "1e7b6f9e94ff3a0accece495fbda9fd4db4676cd20554d56a700fde8caca2c30"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "branches",
+      "backend": "map",
+      "mode": "memory",
+      "iteration": 5,
+      "setup_ms": 311.1409,
+      "commits_s": 2665.367300107864,
+      "p95_ms": 0.5734,
+      "restore_ms": 73.7268,
+      "snapshot_bytes": 699437,
+      "digests": [
+        "b7580bf17c51abc136f04226ca93450e9541f0b9998b483f2c08261571db1316",
+        "0dc3391228731422ecffacb13b0e7b4f88923533e42125c146cccf06d5954b55",
+        "c77716f93bb511e6805169dc11fa762933c52b394e3f341638a429a89078b113",
+        "94b962762c140a16b54dc48e4d2b395d2e94ca4af9ca4ca86431c61a588ef8f6",
+        "b80ec72321c553556bec33ffe9ab8c15846eaca01fad13b57d71f4482f2d60ea",
+        "e825906524ce8e9cfa0eca30b99fc2bf1cf45315c6561afddda282f09ad3a06c",
+        "00e59f58c4283b67c77740a682799e113c457cbe8c69133003a962bc3e311242",
+        "1e7b6f9e94ff3a0accece495fbda9fd4db4676cd20554d56a700fde8caca2c30"
+      ],
+      "peak_mib": 4.457032203674316,
+      "extra_mib": 0.14088153839111328
+    },
+    {
+      "case": "branches",
+      "backend": "bucket",
+      "mode": "memory",
+      "iteration": 5,
+      "setup_ms": 329.0563,
+      "commits_s": 2088.081135002602,
+      "p95_ms": 0.6263,
+      "restore_ms": 79.9111,
+      "snapshot_bytes": 699437,
+      "digests": [
+        "b7580bf17c51abc136f04226ca93450e9541f0b9998b483f2c08261571db1316",
+        "0dc3391228731422ecffacb13b0e7b4f88923533e42125c146cccf06d5954b55",
+        "c77716f93bb511e6805169dc11fa762933c52b394e3f341638a429a89078b113",
+        "94b962762c140a16b54dc48e4d2b395d2e94ca4af9ca4ca86431c61a588ef8f6",
+        "b80ec72321c553556bec33ffe9ab8c15846eaca01fad13b57d71f4482f2d60ea",
+        "e825906524ce8e9cfa0eca30b99fc2bf1cf45315c6561afddda282f09ad3a06c",
+        "00e59f58c4283b67c77740a682799e113c457cbe8c69133003a962bc3e311242",
+        "1e7b6f9e94ff3a0accece495fbda9fd4db4676cd20554d56a700fde8caca2c30"
+      ],
+      "peak_mib": 6.250449180603027,
+      "extra_mib": 1.874323844909668
+    },
+    {
+      "case": "hotspot",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 0,
+      "setup_ms": 97.8414,
+      "commits_s": 2198.7195893891167,
+      "p95_ms": 1.052,
+      "restore_ms": 62.8106,
+      "snapshot_bytes": 684326,
+      "digests": [
+        "2e8a0b6624296b2549707a0d3137970bef632db586a1cbed0865427229ffdaac"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "hotspot",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 0,
+      "setup_ms": 85.835,
+      "commits_s": 2897.8551344106713,
+      "p95_ms": 0.6636,
+      "restore_ms": 66.8908,
+      "snapshot_bytes": 684326,
+      "digests": [
+        "2e8a0b6624296b2549707a0d3137970bef632db586a1cbed0865427229ffdaac"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "hotspot",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 1,
+      "setup_ms": 79.6742,
+      "commits_s": 2868.5016112911394,
+      "p95_ms": 0.7485,
+      "restore_ms": 60.3844,
+      "snapshot_bytes": 684326,
+      "digests": [
+        "2e8a0b6624296b2549707a0d3137970bef632db586a1cbed0865427229ffdaac"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "hotspot",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 1,
+      "setup_ms": 87.5375,
+      "commits_s": 2469.793270585148,
+      "p95_ms": 0.6607,
+      "restore_ms": 65.3753,
+      "snapshot_bytes": 684326,
+      "digests": [
+        "2e8a0b6624296b2549707a0d3137970bef632db586a1cbed0865427229ffdaac"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "hotspot",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 2,
+      "setup_ms": 85.1833,
+      "commits_s": 2304.732443970694,
+      "p95_ms": 0.9805,
+      "restore_ms": 65.3199,
+      "snapshot_bytes": 684326,
+      "digests": [
+        "2e8a0b6624296b2549707a0d3137970bef632db586a1cbed0865427229ffdaac"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "hotspot",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 2,
+      "setup_ms": 105.2204,
+      "commits_s": 2639.8501885018027,
+      "p95_ms": 0.7132,
+      "restore_ms": 59.9935,
+      "snapshot_bytes": 684326,
+      "digests": [
+        "2e8a0b6624296b2549707a0d3137970bef632db586a1cbed0865427229ffdaac"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "hotspot",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 3,
+      "setup_ms": 90.4265,
+      "commits_s": 2004.0268414345076,
+      "p95_ms": 0.7616,
+      "restore_ms": 65.6316,
+      "snapshot_bytes": 684326,
+      "digests": [
+        "2e8a0b6624296b2549707a0d3137970bef632db586a1cbed0865427229ffdaac"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "hotspot",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 3,
+      "setup_ms": 84.8116,
+      "commits_s": 2374.0765676788023,
+      "p95_ms": 1.0269,
+      "restore_ms": 64.9604,
+      "snapshot_bytes": 684326,
+      "digests": [
+        "2e8a0b6624296b2549707a0d3137970bef632db586a1cbed0865427229ffdaac"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "hotspot",
+      "backend": "bucket",
+      "mode": "speed",
+      "iteration": 4,
+      "setup_ms": 88.2975,
+      "commits_s": 2010.6817467797675,
+      "p95_ms": 1.1646,
+      "restore_ms": 70.5544,
+      "snapshot_bytes": 684326,
+      "digests": [
+        "2e8a0b6624296b2549707a0d3137970bef632db586a1cbed0865427229ffdaac"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "hotspot",
+      "backend": "map",
+      "mode": "speed",
+      "iteration": 4,
+      "setup_ms": 96.3862,
+      "commits_s": 2474.0418886217267,
+      "p95_ms": 0.9045,
+      "restore_ms": 84.09,
+      "snapshot_bytes": 684326,
+      "digests": [
+        "2e8a0b6624296b2549707a0d3137970bef632db586a1cbed0865427229ffdaac"
+      ],
+      "peak_mib": null,
+      "extra_mib": null
+    },
+    {
+      "case": "hotspot",
+      "backend": "map",
+      "mode": "memory",
+      "iteration": 5,
+      "setup_ms": 289.1193,
+      "commits_s": 1950.422693168035,
+      "p95_ms": 0.8774,
+      "restore_ms": 62.8681,
+      "snapshot_bytes": 684326,
+      "digests": [
+        "2e8a0b6624296b2549707a0d3137970bef632db586a1cbed0865427229ffdaac"
+      ],
+      "peak_mib": 36.83204650878906,
+      "extra_mib": 32.639299392700195
+    },
+    {
+      "case": "hotspot",
+      "backend": "bucket",
+      "mode": "memory",
+      "iteration": 5,
+      "setup_ms": 321.0048,
+      "commits_s": 1453.285390053851,
+      "p95_ms": 1.245,
+      "restore_ms": 67.4951,
+      "snapshot_bytes": 684326,
+      "digests": [
+        "2e8a0b6624296b2549707a0d3137970bef632db586a1cbed0865427229ffdaac"
+      ],
+      "peak_mib": 40.807823181152344,
+      "extra_mib": 36.54573059082031
+    }
+  ]
+}

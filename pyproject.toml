@@ -12,6 +12,7 @@ license = {file = "LICENSE"}
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+world-map = ["immutables>=0.21,<1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
