@@ -110,22 +110,36 @@ def resolve(root, proposal):
     return ChangeSet(root.version, proposal.request_id, (op,))
 
 
-def build(ref, *, chat=False, backend="bucket", open_market=False, commitments=None):
+def build(
+    ref,
+    *,
+    chat=False,
+    backend="bucket",
+    open_market=False,
+    commitments=None,
+    information=None,
+):
     tx = commitments
+    if information and tx:
+        tx.clock_participants = (information,)
     catalog = Catalog(
         {
             **(comm.COMPONENTS if chat else {}),
             **(tx.components if tx else {}),
+            **(information.components if information else {}),
             "listing": ComponentSpec(LISTING),
             "profile": ComponentSpec({"context": str}),
         },
         {
             **(comm.RELATIONS if chat else {}),
             **(tx.relations if tx else {}),
+            **(information.relations if information else {}),
             "owns": RelationSpec({}, target_requires=("listing",), max_in=1),
             "offer": RelationSpec(AMOUNT, parallel=True, target_requires=("listing",)),
         },
-        constraints=((comm.validate,) if chat else ()) + ((tx.validate,) if tx else ()),
+        constraints=((comm.validate,) if chat else ())
+        + ((tx.validate,) if tx else ())
+        + ((information.validate,) if information else ()),
     )
     world = World(catalog, ref, backend=backend)
     ops = []
@@ -206,12 +220,16 @@ def build(ref, *, chat=False, backend="bucket", open_market=False, commitments=N
     if tx:
         ops.extend(tx.initial())
         ops.extend(trading.balances(ROLES))
+    if information:
+        information.communication = communication
+        ops.extend(information.rules.initial(ROLES))
     world.commit(ChangeSet(world.head().version, "init", ops))
     codec = Codec(
         Schemas(
             {
                 **(comm.SCHEMAS if chat else {}),
                 "market.v1": VIEW,
+                **(information.schemas if information else {}),
                 **(
                     {"market.v2": {**VIEW, **trading.TRADE_VIEW}, **tx.schemas}
                     if tx
@@ -232,7 +250,15 @@ def build(ref, *, chat=False, backend="bucket", open_market=False, commitments=N
         return facts
 
     return Instance(
-        world, ROLES, codec, MarketPolicy(), project, resolve, communication, tx
+        world,
+        ROLES,
+        codec,
+        MarketPolicy(),
+        project,
+        resolve,
+        communication,
+        tx,
+        information,
     )
 
 

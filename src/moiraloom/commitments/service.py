@@ -58,6 +58,7 @@ class CommitmentService:
                 for t in templates
             )
         )
+        self.clock_participants = ()
         self.timed = timed
         self.allowed = allowed
         self.manifest = (
@@ -84,6 +85,8 @@ class CommitmentService:
             "INVALID_CLOCK",
         )
         reserved = Counter()
+        for participant in self.clock_participants:
+            reserved.update(participant.reserved(root))
         seen = set()
         threads = set()
         for oid, o in rows(root, "tx.offer"):
@@ -375,7 +378,12 @@ class CommitmentService:
                     queue.append((o["due"], oid, "BREACHED"))
                 elif state == "CONDITIONAL":
                     queue.append((o["condition_by"], oid, "CANCELLED"))
-        point = min([to_tick] + [x[0] for x in queue])
+        deadlines = [
+            at
+            for participant in self.clock_participants
+            for at in participant.deadlines(root)
+        ]
+        point = min([to_tick] + deadlines + [x[0] for x in queue])
         b = Batch(root, "system", f"tick:{point}")
         b.clock["tick"] = point
         for deadline, oid, state in sorted(queue):
@@ -388,6 +396,8 @@ class CommitmentService:
                 b.condition(oid, False)
             else:
                 b.close(oid, state)
+        for participant in self.clock_participants:
+            participant.at_tick(b, point)
         return b.finish()
 
     def advance(self, world, to_tick, ref=None):

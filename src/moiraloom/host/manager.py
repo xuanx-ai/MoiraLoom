@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from .. import commitments as tx
 from .. import communication as comm
+from .. import information as info
 from ..contracts.codec import Codec
 from ..contracts.internal import Binding, BoundProposal, Scope
 from ..contracts.messages import Decision, DecisionRequest
@@ -33,6 +34,7 @@ class Instance:
     resolve: Callable[[Snapshot, BoundProposal], ChangeSet | None]
     communication: comm.Communication | None = None
     commitments: tx.CommitmentService | None = None
+    information: info.InformationService | None = None
 
 
 @dataclass(frozen=True)
@@ -137,6 +139,7 @@ class WorldManager:
         rights = (
             comm.access(root, role) if app.communication else None,
             app.commitments.allowed(root, role) if app.commitments else None,
+            app.information.permissions(root, role) if app.information else None,
         )
         if seat.permissions is not None and seat.permissions != rights:
             self._rotate(seat)
@@ -232,6 +235,8 @@ class WorldManager:
         app = session.instance
         root = app.world.head()
         channels = {"tx"} if app.commitments else set()
+        if app.information:
+            channels.add("info")
         if app.communication:
             channels |= {
                 room for room, _ in comm.rooms(root, session.binding.scope.role_id)
@@ -249,6 +254,22 @@ class WorldManager:
             return app.commitments.lookup(
                 app.world.head(), seat.binding.scope, request_id
             )
+
+    def _information(self, key, principal, method, arg):
+        seat = self._get(key, principal)
+        self._sync(seat)
+        app = seat.instance
+        if not app.information:
+            raise PermissionError("NOT_AVAILABLE")
+        return getattr(app.information, method)(
+            app.world.head(), self._context(seat), arg
+        )
+
+    def search(self, key, principal, spec):
+        return self._information(key, principal, "search", spec)
+
+    def explain(self, key, principal, handle):
+        return self._information(key, principal, "explain", handle)
 
     def request(self, key, principal) -> DecisionRequest:
         session = self._get(key, principal)
@@ -288,6 +309,17 @@ class WorldManager:
                 if not session.delivery.lookup(e.event_id)
             )
             events = (list(islice(unseen_tx, space)) + events)[:space]
+        if app.information:
+            policy = info.Policy(policy, app.information, root)
+            scope = session.binding.scope
+            progress = session.progress.setdefault(scope.role_id, comm.Progress())
+            space = max(0, 20 - len(session.delivery.pending()))
+            unseen_info = (
+                e
+                for e in app.information.events(root, scope, progress.confirmed)
+                if not session.delivery.lookup(e.event_id)
+            )
+            events = (list(islice(unseen_info, space)) + events)[:space]
         while True:
             try:
                 request, targets = Projector(policy, app.codec).project(
@@ -334,9 +366,16 @@ class WorldManager:
             status = "refresh"
         elif proposal.kind == "wait":
             status = "accepted"
-        elif app.commitments and proposal.kind.startswith("tx."):
+        elif (app.commitments and proposal.kind.startswith("tx.")) or (
+            app.information and proposal.kind.startswith("info.")
+        ):
+            service = (
+                app.information
+                if proposal.kind.startswith("info.")
+                else app.commitments
+            )
             try:
-                app.commitments.submit(
+                service.submit(
                     app.world,
                     proposal,
                     lambda p: (
@@ -373,7 +412,9 @@ class WorldManager:
             InternalResult(status, "", {}),
         )
         registry.complete(proposal, receipt)
-        if status == "accepted" and (app.communication or app.commitments):
+        if status == "accepted" and (
+            app.communication or app.commitments or app.information
+        ):
             ids = [o.id for o in session.pending.observations]
             session.progress[binding.scope.role_id].confirm(
                 session.inbox.batch[i] for i in ids
