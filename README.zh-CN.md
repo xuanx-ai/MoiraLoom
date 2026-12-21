@@ -10,7 +10,7 @@ MoiraLoom 是一个开放式多主体交互仿真框架，目标是让人类与 
 
 ## One House（一套房）
 
-中介说有人出价 93 万，你的租约还有 60 天到期。可以比较三个小区的六套房，以买家身份报价，或扮演卖家调整挂牌价。每位玩家拥有独立市场，可在进程内暂停和恢复。每次操作后，另外八个角色由规则驱动的 Mock Agent 依次行动。尚未接入真实模型、时间推进或交易结算。
+中介说有人出价 93 万，你的租约还有 60 天到期。可以比较三个小区的六套房，以买家身份报价，或扮演卖家调整挂牌价。每位玩家拥有独立市场，可在进程内暂停和恢复。每次操作后，另外八个角色由规则驱动的 Mock Agent 依次行动。另有[真实 DeepSeek Harness 入口](examples/one_house/LIVE.zh-CN.md)和[实测复盘](docs/research/deepseek-market.zh-CN.md)。尚未实现时间推进或交易结算。
 
 安装后在仓库根目录执行 `python -m examples.one_house --chat-demo`。[查看交互示例](examples/one_house/)。「众生局」仍作为独立游戏规划。
 

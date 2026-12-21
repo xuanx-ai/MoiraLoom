@@ -105,7 +105,7 @@ def resolve(root, proposal):
     return ChangeSet(root.version, proposal.request_id, (op,))
 
 
-def build(ref, *, chat=False, backend="bucket"):
+def build(ref, *, chat=False, backend="bucket", open_market=False):
     catalog = Catalog(
         {
             **(comm.COMPONENTS if chat else {}),
@@ -161,6 +161,27 @@ def build(ref, *, chat=False, backend="bucket"):
                     "dm-" + role, "direct", "私聊", {"M1": "member", role: "member"}
                 )
             )
+        if open_market:
+            for buyer in ("A", "B"):
+                for seller in ("S1", "S2", "S3", "S4", "S5"):
+                    ops.extend(
+                        comm.room_ops(
+                            f"direct-{buyer}-{seller}",
+                            "direct",
+                            "私聊",
+                            {buyer: "member", seller: "member"},
+                        )
+                    )
+            for role in ROLES:
+                if role not in ("M1", "M2"):
+                    ops.extend(
+                        comm.room_ops(
+                            "broker-" + role,
+                            "direct",
+                            "私聊",
+                            {"M2": "member", role: "member"},
+                        )
+                    )
         ops.extend(
             comm.room_ops("talk", "group", "H1 谈判群", {"M1": "owner", "A": "member"})
         )
@@ -191,3 +212,7 @@ def build(ref, *, chat=False, backend="bucket"):
 MARKET = Scenario("real_estate", "0.1", build)
 
 CHAT_MARKET = Scenario("real_estate_chat", "0.1", lambda ref: build(ref, chat=True))
+
+OPEN_MARKET = Scenario(
+    "open_market", "0.1", lambda ref: build(ref, chat=True, open_market=True)
+)

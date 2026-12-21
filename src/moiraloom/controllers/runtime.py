@@ -55,7 +55,8 @@ class RuntimeBridge:
             )
         runtime = await ar.open_async_runtime(self.plugin, spec, model=self.model)
         self.resources.push_async_callback(confirmed, runtime.close_runtime)
-        await runtime.wait_ready()
+        ready = await runtime.wait_ready()
+        self.on_ready(session_id, ready)
         session = await runtime.open_session(
             ar.SessionSpec(
                 run_id=session_id,
@@ -69,6 +70,12 @@ class RuntimeBridge:
         self.resources.push_async_callback(self.close_session, session_id)
         if session.session_id != session_id:
             raise ValueError("wrong session")
+
+    def on_ready(self, session_id, info):
+        """Optional host diagnostics. Never forward ready_info to the model."""
+
+    def on_result(self, session_id, result):
+        """Optional host diagnostics for a correlated result."""
 
     async def send_turn(self, session_id, request_id, data):
         session = self.handles[session_id]
@@ -89,6 +96,7 @@ class RuntimeBridge:
                 raise
         if (result.session_id, result.turn_id) != (session_id, request_id):
             raise ValueError("misrouted result")
+        self.on_result(session_id, result)
         if result.status == "timeout":
             raise asyncio.TimeoutError
         if result.status != "ok":

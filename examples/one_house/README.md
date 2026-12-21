@@ -2,7 +2,9 @@
 
 [市场场景设计](../../docs/real-estate-market.zh-CN.md) · [Scenario](../../scenarios/real_estate/)
 
-Run from the repository root after installing the package. The example lives in the checkout and uses no online services.
+Run from the repository root after installation. The default examples are offline. The separate [DeepSeek Harness run](LIVE.zh-CN.md) requires a configured model and makes billable calls.
+
+[真实 AI 运行指南](LIVE.zh-CN.md) · [两局实测与复盘](../../docs/research/deepseek-market.zh-CN.md)
 
 在仓库根目录运行。前两条演示一个玩家席位与八个 Mock 角色的通信，随后是价格与世界隔离演示，最后两条进入手动交互。
 

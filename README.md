@@ -10,7 +10,7 @@ MoiraLoom is an open-source framework for multi-agent simulations. Its goal is t
 
 ## One House
 
-A broker claims another buyer has offered 930,000. Your lease ends in 60 days. Compare six homes across three neighborhoods, submit an offer or play a seller and adjust asking prices. Each player has an independent market. The sample supports pause and resume within a process. Eight deterministic mock agents act after each player turn. Live model integration, time progression and settlement are still planned.
+A broker claims another buyer has offered 930,000. Your lease ends in 60 days. Compare six homes across three neighborhoods, submit an offer or play a seller and adjust asking prices. Each player has an independent market. The sample supports pause and resume within a process. Eight deterministic mock agents act after each player turn. An optional [DeepSeek Harness scenario](examples/one_house/LIVE.zh-CN.md) supports live negotiation. Time progression and settlement are still planned.
 
 [Run the example](examples/one_house/) from the checkout with `python -m examples.one_house --chat-demo`. The standalone game 众生局 remains a separate project.
 
