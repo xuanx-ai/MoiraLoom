@@ -37,6 +37,9 @@ A、B是买家，M1、M2是中介，S1到S5是房主。自己选择谈判对象�
 挂牌价和正式报价单位元。私信不能签约，reprice只改挂牌。以agreements为准。tx.consent会冻结资金与房产，tx.counter替代旧版。全款交割需要卖方到腾空日后主动交钥匙。每轮一个动作，以tick为当前日。"""
 
 
+DAYS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30)
+
+
 def actions(req):
     """Only expose named, unambiguous actions available to this role."""
     menu = {"wait": 0}
@@ -49,6 +52,8 @@ def actions(req):
                 if label.startswith("私信 ")
                 else "group:" + label
             )
+        elif kind.startswith("info."):
+            name = f"{kind}:{i}"
         elif kind.startswith("tx."):
             name = kind + ":" + label.split()[0]
         elif kind in {"offer", "reprice"}:
@@ -64,16 +69,38 @@ def actions(req):
 def prompt(request, previous, turn):
     facts = request["view"]["facts"]
     messages = [o["data"] for o in request["observations"]]
+    details = {
+        k: request["options"][v - 1]["label"]
+        for k, v in actions(request).items()
+        if k.startswith(("info.", "tx."))
+    }
+    info = any(k.startswith("info.") for k in details)
     return (
         dump(
             {
                 "round": turn,
                 "market": facts,
-                "claims": [m for m in messages if "speaker" in m],
-                "records": [m for m in messages if "speaker" not in m],
+                "claims": [
+                    m for m in messages if "speaker" in m or m.get("status") == "CLAIM"
+                ],
+                "records": [
+                    m
+                    for m in messages
+                    if "speaker" not in m and m.get("status") != "CLAIM"
+                ],
+                "option_labels": details,
+                "days": DAYS if info else [],
                 "previous": previous,
                 "actions": list(actions(request)),
             }
+        )
+        + (
+            """
+只用本角色已获得的资料。未知就说未知或求证，不编造房况、买家、报价、时限、凭证或已做的事。陈述和传闻未经核实，自己的推断、意愿与已知事实要区分。无发现不代表不存在。只在当前菜单内行动，私人资料谨慎分享。days数组是各轮日期，一轮仅一个动作，贷款尚未实现。你自行决定是否调查、谈判、等待、退出或交易。菜单后缀数字每轮变化，照抄当前action。
+info.search附query回查自己已获材料。info.ask附text询问房东。info.answer附text、predicate和value，允许days(数字字符串)、leak、mold、leak_history(yes/no/unknown)、method(replace/unknown)，只在有依据时回答，也可decline。info.investigate附query、max_cost和max_ticks整数上限，查询明确问题。档案可查报修、维修方法、发票、挂牌，现场可看橱柜受潮，检测可验管道渗漏，通用能力不意味着任何房源存在问题。标签数字为费用/耗时，付费项目需下一次单独accept_cost，报价两天失效。info.verify核对陈述与同项证据。info.disclose分享，info.cancel取消。其他info动作只填action。每轮先看上轮回执，RECORDED仅表示动作登记。
+"""
+            if info
+            else ""
         )
         + (
             """
@@ -134,7 +161,12 @@ def pack_decision(value, req):
     else:
         opt = req["options"][i - 1]
         schema = opt["args_schema"]
-        if schema == "money.v1":
+        if schema.startswith("info."):
+            from moiraloom.contracts.schemas import Schemas
+            from moiraloom.information.service import SCHEMAS
+
+            Schemas(SCHEMAS).check(schema, value)
+        elif schema == "money.v1":
             if (
                 set(value) != {"amount"}
                 or type(value["amount"]) is not int
@@ -304,7 +336,11 @@ async def play(args):
     connection = model()
     journal = Journal(args.output)
     host = RecordedHost(journal)
-    key = host.create(TRADE_MARKET, "player", "M1")
+    from scenarios.real_estate import INFORMATION_MARKET
+
+    key = host.create(
+        INFORMATION_MARKET if args.information else TRADE_MARKET, "player", "M1"
+    )
     order = [r for r in ROLES if r != "M1"]
     journal.log(
         "start",
@@ -313,7 +349,7 @@ async def play(args):
         runtime=ar.__version__,
         order=order,
         rounds=args.rounds,
-        protocol="trade-v1",
+        protocol="info-v1" if args.information else "trade-v1",
         days_per_round=args.days_per_round,
     )
     with tempfile.TemporaryDirectory(prefix="moira-live-") as tmp:
@@ -330,8 +366,12 @@ async def play(args):
                 for turn in range(1, args.rounds + 1):
                     journal.turn = turn
                     app = host._get(key, "player").instance
-                    if turn > 1 and args.days_per_round:
-                        day = (turn - 1) * args.days_per_round
+                    if turn > 1 and (args.days_per_round or args.information):
+                        day = (
+                            DAYS[turn - 1]
+                            if args.information
+                            else (turn - 1) * args.days_per_round
+                        )
                         app.commitments.advance(app.world, day)
                         journal.log(
                             "advance",
@@ -398,7 +438,10 @@ if __name__ == "__main__":
         action="store_true",
         help="Enter M1 actions via stdin instead of player-N.txt files",
     )
+    parser.add_argument("--information", action="store_true")
     args = parser.parse_args()
+    if args.information and (args.days_per_round or args.rounds > len(DAYS)):
+        parser.error("information uses its own calendar (up to 14 rounds)")
     if args.days_per_round < 0:
         parser.error("--days-per-round must be nonnegative")
     if args.rounds < 1:

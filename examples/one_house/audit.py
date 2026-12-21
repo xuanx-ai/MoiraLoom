@@ -28,6 +28,7 @@ class TradeReplay:
         self.world = app.world
         self.progress = defaultdict(comm.Progress)
         self.pending = {}
+        self.permissions = {}
 
     def scope(self, role):
         ref = self.world.ref
@@ -42,8 +43,31 @@ class TradeReplay:
         )
         progress = self.progress[role]
         events = list(self.app.commitments.events(root, scope, progress.confirmed))
+        if self.app.information:
+            events = (
+                list(self.app.information.events(root, scope, progress.confirmed))
+                + events
+            )
         events.extend(comm.Inbox().events(root, scope, progress))
-        batch = events[:20]
+        # Delivery keeps unconfirmed observations in front after a rejected turn.
+        permissions = (
+            comm.access(root, role),
+            self.app.commitments.allowed(root, role),
+            self.app.information.permissions(root, role)
+            if self.app.information
+            else None,
+        )
+        previous = (
+            self.pending.get(role, [])
+            if self.permissions.get(role) == permissions
+            else []
+        )
+        self.permissions[role] = permissions
+        by_id = {e.event_id: e for e in events}
+        batch = (
+            [by_id[i] for i in previous]
+            + [e for e in events if e.event_id not in previous]
+        )[:20]
 
         def content(data):
             # Conversation handles rotate on every new binding.
@@ -71,7 +95,9 @@ class TradeReplay:
             r["args"],
         )
         try:
-            if kind.startswith("tx."):
+            if kind.startswith("info."):
+                self.app.information.submit(self.world, p, lambda _: True)
+            elif kind.startswith("tx."):
                 self.app.commitments.submit(self.world, p, lambda _: True)
             elif kind != "wait":
                 resolver = (
@@ -83,7 +109,8 @@ class TradeReplay:
                 if change is None:
                     raise WorldError("rejected")
                 self.world.commit(change, proposal=p, authorize=lambda _: True)
-        except WorldError:
+        except WorldError as error:
+            r["replay_reason"] = str(error)
             require(
                 r["status"] == "NOT_AVAILABLE" and root is self.world.head(),
                 "unexpected rejection",
@@ -101,8 +128,13 @@ def audit(path, *, allow_partial=False):
     ]
     facts = (path / "world.json").read_bytes()
     ref = WorldRef(**json.loads(facts)["version"]["ref"])
-    trade = rows[0].get("protocol") == "trade-v1"
-    scenario = (TRADE_MARKET if trade else OPEN_MARKET).build(ref)
+    from scenarios.real_estate import INFORMATION_MARKET
+
+    information = rows[0].get("protocol") == "info-v1"
+    trade = information or rows[0].get("protocol") == "trade-v1"
+    scenario = (
+        INFORMATION_MARKET if information else TRADE_MARKET if trade else OPEN_MARKET
+    ).build(ref)
     replay = TradeReplay(scenario) if trade else None
     root = World.from_snapshot(scenario.world.catalog, facts).head()
     start = rows[0]
@@ -220,7 +252,23 @@ def audit(path, *, allow_partial=False):
             rev += 1
         require(rev == r["revision"], "unexpected revision")
         destination = r["target"]
-        if act in ("send_message", "reply_message", "publish"):
+        if information and act.startswith("info."):
+            destination = None
+            if r["status"] == "RECORDED":
+                from moiraloom.information.model import read
+
+                op = read(
+                    root, scenario.information.key(role, r["request_id"]), "operation"
+                )
+                step = read(root, op["result"], "step")
+                destination = step["subject"]
+                if act == "info.investigate":
+                    destination += " " + step["channel"]
+        if (
+            act
+            in ("send_message", "reply_message", "publish", "info.ask", "info.answer")
+            and r["status"] == "RECORDED"
+        ):
             sender, text, room, aud = messages[rev]
             require(
                 sender == role and text == r["args"]["text"].strip(), "message mismatch"
@@ -245,6 +293,12 @@ def audit(path, *, allow_partial=False):
                 "role": role,
                 "action": act,
                 "to": destination,
+                **({"status": r["status"]} if information else {}),
+                **(
+                    {"replay_reason": r["replay_reason"]}
+                    if "replay_reason" in r
+                    else {}
+                ),
                 "args": r["args"],
                 "revision": rev,
             }
@@ -261,7 +315,10 @@ def audit(path, *, allow_partial=False):
     require(
         len(messages)
         == sum(
-            c["action"] in ("send_message", "reply_message", "publish") for c in commits
+            c["action"]
+            in ("send_message", "reply_message", "publish", "info.ask", "info.answer")
+            and c.get("status", "RECORDED") == "RECORDED"
+            for c in commits
         ),
         "unexpected message",
     )
