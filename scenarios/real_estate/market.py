@@ -14,6 +14,8 @@ from moiraloom.world.changes import (
     ReplaceComponent,
 )
 
+from . import trading
+
 ROLES = ("A", "B", "S1", "S2", "S3", "S4", "S5", "M1", "M2")
 HOMES = (
     ("阳光花园", 100, 90, 30, 12, "精装", 30, "S1"),
@@ -56,6 +58,7 @@ def select(root, scope):
             if mine or edge.source == role:
                 offers.append({"home": edge.target, "buyer": edge.source, **edge.data})
     return {
+        **(trading.view(root, role) if root.entity("tx.clock") else {}),
         "homes": homes,
         "offers": offers,
         "context": root.component(role, "profile").data["context"],
@@ -65,12 +68,14 @@ def select(root, scope):
 
 class MarketPolicy:
     def facts(self, ctx):
-        return "market.v1", ctx.readonly_snapshot
+        return (
+            "market.v2" if "tick" in ctx.readonly_snapshot else "market.v1"
+        ), ctx.readonly_snapshot
 
     def options(self, ctx, view):
         for home in view.facts["homes"]:
             key = home["id"]
-            if ctx.binding.scope.role_id in ("A", "B"):
+            if "tick" not in view.facts and ctx.binding.scope.role_id in ("A", "B"):
                 yield OptionDraft("offer", f"向 {key} 正式报价", "money.v1", key)
             if home["mine"]:
                 yield OptionDraft("reprice", f"调整 {key} 挂牌价", "money.v1", key)
@@ -95,7 +100,7 @@ def resolve(root, proposal):
     listing = root.component(home, "listing")
     if amount <= 0 or not listing:
         return None
-    if proposal.kind == "offer" and role in ("A", "B"):
+    if proposal.kind == "offer" and role in ("A", "B") and not root.entity("tx.clock"):
         # Offers express intent. No loan approval, payment or title transfer here.
         op = AddRelation(proposal.request_id, "offer", role, home, {"amount": amount})
     elif proposal.kind == "reprice" and root.members("pair", "owns", role, home):
@@ -105,19 +110,22 @@ def resolve(root, proposal):
     return ChangeSet(root.version, proposal.request_id, (op,))
 
 
-def build(ref, *, chat=False, backend="bucket", open_market=False):
+def build(ref, *, chat=False, backend="bucket", open_market=False, commitments=None):
+    tx = commitments
     catalog = Catalog(
         {
             **(comm.COMPONENTS if chat else {}),
+            **(tx.components if tx else {}),
             "listing": ComponentSpec(LISTING),
             "profile": ComponentSpec({"context": str}),
         },
         {
             **(comm.RELATIONS if chat else {}),
+            **(tx.relations if tx else {}),
             "owns": RelationSpec({}, target_requires=("listing",), max_in=1),
             "offer": RelationSpec(AMOUNT, parallel=True, target_requires=("listing",)),
         },
-        constraints=(comm.validate,) if chat else (),
+        constraints=((comm.validate,) if chat else ()) + ((tx.validate,) if tx else ()),
     )
     world = World(catalog, ref, backend=backend)
     ops = []
@@ -136,6 +144,8 @@ def build(ref, *, chat=False, backend="bucket", open_market=False):
         ),
         strict=True,
     ):
+        if tx and role == "B":
+            context = "投资。本局模拟账户90万元。"
         ops.extend(
             [CreateEntity(role), AddComponent(role, "profile", {"context": context})]
         )
@@ -193,12 +203,20 @@ def build(ref, *, chat=False, backend="bucket", open_market=False):
                 {r: "publisher" if r == "M1" else "reader" for r in ROLES},
             )
         )
+    if tx:
+        ops.extend(tx.initial())
+        ops.extend(trading.balances(ROLES))
     world.commit(ChangeSet(world.head().version, "init", ops))
     codec = Codec(
         Schemas(
             {
                 **(comm.SCHEMAS if chat else {}),
                 "market.v1": VIEW,
+                **(
+                    {"market.v2": {**VIEW, **trading.TRADE_VIEW}, **tx.schemas}
+                    if tx
+                    else {}
+                ),
                 "money.v1": AMOUNT,
                 "receipt.RECORDED": {},
                 "receipt.VIEW_CHANGED": {},
@@ -206,7 +224,23 @@ def build(ref, *, chat=False, backend="bucket", open_market=False):
             }
         )
     )
-    return Instance(world, ROLES, codec, MarketPolicy(), select, resolve, communication)
+
+    def project(root, scope):
+        facts = select(root, scope)
+        if tx and not tx.allowed(root, scope.role_id):
+            facts.update(agreements=[], available=0, held=0)
+        return facts
+
+    return Instance(
+        world, ROLES, codec, MarketPolicy(), project, resolve, communication, tx
+    )
+
+
+TRADE_MARKET = Scenario(
+    "trade_market",
+    "0.2",
+    lambda ref: build(ref, chat=True, open_market=True, commitments=trading.service()),
+)
 
 
 MARKET = Scenario("real_estate", "0.1", build)

@@ -8,6 +8,7 @@ from dataclasses import dataclass, field, replace
 from itertools import count, islice
 from uuid import uuid4
 
+from .. import commitments as tx
 from .. import communication as comm
 from ..contracts.codec import Codec
 from ..contracts.internal import Binding, BoundProposal, Scope
@@ -17,7 +18,7 @@ from ..controllers.runner import Registry
 from ..visibility.delivery import Delivery
 from ..visibility.policy import InternalResult, ObservationPolicy
 from ..visibility.projector import Projector
-from ..world import World, WorldRef, projection_context
+from ..world import World, WorldError, WorldRef, projection_context
 from ..world.changes import ChangeSet
 from ..world.query import Snapshot
 
@@ -31,6 +32,7 @@ class Instance:
     select: Callable[[Snapshot, Scope], dict]
     resolve: Callable[[Snapshot, BoundProposal], ChangeSet | None]
     communication: comm.Communication | None = None
+    commitments: tx.CommitmentService | None = None
 
 
 @dataclass(frozen=True)
@@ -130,9 +132,12 @@ class WorldManager:
         session.receipts.clear()
 
     def _sync(self, seat):
-        if seat.instance.communication is None:
-            return
-        rights = comm.access(seat.instance.world.head(), seat.binding.scope.role_id)
+        app = seat.instance
+        root, role = app.world.head(), seat.binding.scope.role_id
+        rights = (
+            comm.access(root, role) if app.communication else None,
+            app.commitments.allowed(root, role) if app.commitments else None,
+        )
         if seat.permissions is not None and seat.permissions != rights:
             self._rotate(seat)
         seat.permissions = rights
@@ -226,15 +231,24 @@ class WorldManager:
     def _context(session):
         app = session.instance
         root = app.world.head()
-        channels = set()
+        channels = {"tx"} if app.commitments else set()
         if app.communication:
-            channels = {
+            channels |= {
                 room for room, _ in comm.rooms(root, session.binding.scope.role_id)
             }
             channels.add("comm.invites")
         return projection_context(
             root, session.binding, session.policy_version, channels, app.select
         )
+
+    def transaction_result(self, key, principal, request_id):
+        seat = self._get(key, principal)
+        self._sync(seat)
+        app = seat.instance
+        if app.commitments:
+            return app.commitments.lookup(
+                app.world.head(), seat.binding.scope, request_id
+            )
 
     def request(self, key, principal) -> DecisionRequest:
         session = self._get(key, principal)
@@ -263,6 +277,17 @@ class WorldManager:
                 and policy.observe(ctx, e) is not None
             )
             events = list(islice(unseen, space))
+        if app.commitments:
+            policy = tx.Policy(policy, app.commitments, root)
+            scope = session.binding.scope
+            progress = session.progress.setdefault(scope.role_id, comm.Progress())
+            space = max(0, 20 - len(session.delivery.pending()))
+            unseen_tx = (
+                e
+                for e in app.commitments.events(root, scope, progress.confirmed)
+                if not session.delivery.lookup(e.event_id)
+            )
+            events = (list(islice(unseen_tx, space)) + events)[:space]
         while True:
             try:
                 request, targets = Projector(policy, app.codec).project(
@@ -309,6 +334,19 @@ class WorldManager:
             status = "refresh"
         elif proposal.kind == "wait":
             status = "accepted"
+        elif app.commitments and proposal.kind.startswith("tx."):
+            try:
+                app.commitments.submit(
+                    app.world,
+                    proposal,
+                    lambda p: (
+                        registry.is_current(p.binding)
+                        and p.policy_revision == session.policy_version
+                    ),
+                )
+                status = "accepted"
+            except WorldError as error:
+                status = "refresh" if str(error) == "STALE_BASE" else "rejected"
         else:
             resolver = (
                 app.communication.resolve
@@ -335,7 +373,7 @@ class WorldManager:
             InternalResult(status, "", {}),
         )
         registry.complete(proposal, receipt)
-        if status == "accepted" and app.communication:
+        if status == "accepted" and (app.communication or app.commitments):
             ids = [o.id for o in session.pending.observations]
             session.progress[binding.scope.role_id].confirm(
                 session.inbox.batch[i] for i in ids

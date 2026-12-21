@@ -18,13 +18,53 @@ class MarketBot:
         self.turns += 1
         view = request["view"]
         facts = view["facts"]
-        reply = dict(
-            v=1,
-            type="decision",
-            request_id=request["request_id"],
-            view_token=view["token"],
-            mode="wait",
-        )
+        reply = {
+            "v": 1,
+            "type": "decision",
+            "request_id": request["request_id"],
+            "view_token": view["token"],
+            "mode": "wait",
+        }
+        if "agreements" in facts:
+            for option in request["options"]:
+                kind = option["kind"]
+                label = option["label"]
+                if (
+                    self.profile == "B"
+                    and kind == "tx.propose"
+                    and label.startswith("H5 ")
+                    and not facts["agreements"]
+                ):
+                    args = {
+                        "amount": 850000,
+                        "unit": "CNY",
+                        "payment_mode": "cash",
+                        "expires": 4,
+                        "delivery_by": 31,
+                    }
+                elif (
+                    self.profile == "S4"
+                    and kind == "tx.consent"
+                    and any(
+                        a["id"] == label.split()[0]
+                        and a["home"] == "H5"
+                        and a["amount"] >= 850000
+                        for a in facts["agreements"]
+                    )
+                ):
+                    args = {}
+                elif (
+                    self.profile == "S4"
+                    and kind == "tx.submit_proof"
+                    and label.endswith(" H5")
+                    and facts["tick"] >= 30
+                ):
+                    args = {"evidence_ref": "keys:H5"}
+                else:
+                    continue
+                reply.update(mode="choose", option_id=option["id"], args=args)
+                break
+            return reply
         offers = facts["offers"]
         # MarketPolicy emits one option per eligible listing in view order.
         homes = [h for h in facts["homes"] if h["mine"]] or facts["homes"]

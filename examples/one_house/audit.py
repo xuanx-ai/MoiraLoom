@@ -6,14 +6,92 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
 
+from moiraloom import communication as comm
 from moiraloom.communication.catalog import edges, target
-from moiraloom.world import World, WorldRef
-from scenarios.real_estate.market import OPEN_MARKET
+from moiraloom.contracts.codec import plain
+from moiraloom.contracts.internal import Binding, BoundProposal, Scope
+from moiraloom.contracts.messages import freeze
+from moiraloom.world import World, WorldError, WorldRef
+from scenarios.real_estate.market import OPEN_MARKET, TRADE_MARKET
 
 
 def require(condition, label):
     if not condition:
         raise ValueError(label)
+
+
+class TradeReplay:
+    """Rebuild from the journal, including the exact ownership at each input."""
+
+    def __init__(self, app):
+        self.app = app
+        self.world = app.world
+        self.progress = defaultdict(comm.Progress)
+        self.pending = {}
+
+    def scope(self, role):
+        ref = self.world.ref
+        return Scope(ref.world_id, ref.branch_id, role)
+
+    def check(self, role, view):
+        root = self.world.head()
+        scope = self.scope(role)
+        require(
+            plain(freeze(self.app.select(root, scope))) == view["facts"],
+            "trade visibility",
+        )
+        progress = self.progress[role]
+        events = list(self.app.commitments.events(root, scope, progress.confirmed))
+        events.extend(comm.Inbox().events(root, scope, progress))
+        batch = events[:20]
+
+        def content(data):
+            # Conversation handles rotate on every new binding.
+            return {
+                k: v for k, v in data.items() if k not in ("conversation", "parent")
+            }
+
+        require(
+            [content(e.data) for e in batch] == [content(m) for m in view["messages"]],
+            "trade inbox",
+        )
+        self.pending[role] = [e.event_id for e in batch]
+
+    def apply(self, r):
+        role = r["role"]
+        kind = r["action"]
+        root = self.world.head()
+        p = BoundProposal(
+            Binding(self.scope(role), "audit", "audit", 1),
+            r["request_id"],
+            root.version.revision,
+            1,
+            kind,
+            r["target"],
+            r["args"],
+        )
+        try:
+            if kind.startswith("tx."):
+                self.app.commitments.submit(self.world, p, lambda _: True)
+            elif kind != "wait":
+                resolver = (
+                    self.app.communication.resolve
+                    if kind in comm.KINDS
+                    else self.app.resolve
+                )
+                change = resolver(root, p)
+                if change is None:
+                    raise WorldError("rejected")
+                self.world.commit(change, proposal=p, authorize=lambda _: True)
+        except WorldError:
+            require(
+                r["status"] == "NOT_AVAILABLE" and root is self.world.head(),
+                "unexpected rejection",
+            )
+        else:
+            require(r["status"] == "RECORDED", "unexpected success")
+            self.progress[role].confirm(self.pending.pop(role))
+        require(self.world.head().version.revision == r["revision"], "trade revision")
 
 
 def audit(path, *, allow_partial=False):
@@ -23,7 +101,9 @@ def audit(path, *, allow_partial=False):
     ]
     facts = (path / "world.json").read_bytes()
     ref = WorldRef(**json.loads(facts)["version"]["ref"])
-    scenario = OPEN_MARKET.build(ref)
+    trade = rows[0].get("protocol") == "trade-v1"
+    scenario = (TRADE_MARKET if trade else OPEN_MARKET).build(ref)
+    replay = TradeReplay(scenario) if trade else None
     root = World.from_snapshot(scenario.world.catalog, facts).head()
     start = rows[0]
     roles = start["order"]
@@ -67,6 +147,10 @@ def audit(path, *, allow_partial=False):
     rev = 1
     for r in rows:
         role = r.get("role")
+        if replay and r["event"] == "advance":
+            scenario.commitments.advance(scenario.world, r["tick"])
+            rev = scenario.world.head().version.revision
+            require(rev == r["revision"], "advance revision")
         if r["event"] == "result":
             elapsed.append(r["elapsed"])
             usage.update(
@@ -93,7 +177,10 @@ def audit(path, *, allow_partial=False):
                 {h["id"]: h["price"] for h in f["homes"]} == current,
                 "wrong listing prices",
             )
-            mine = {e.target for e in edges_of_kind(root, role, "owns")}
+            if replay:
+                replay.check(role, view)
+            at_input = scenario.world.head() if replay else root
+            mine = {e.target for e in edges_of_kind(at_input, role, "owns")}
             require({h["id"] for h in f["homes"] if h["mine"]} == mine, "ownership")
             visible = Counter(
                 (e.source, e.target, e.data["amount"])
@@ -113,15 +200,23 @@ def audit(path, *, allow_partial=False):
             }
             require(
                 Counter(expected.values())
-                == Counter((m["speaker"], m["text"]) for m in view["messages"]),
+                == Counter(
+                    (m["speaker"], m["text"])
+                    for m in view["messages"]
+                    if "speaker" in m
+                )
+                or replay is not None,
                 "unexpected inbox",
             )
             seen[role].update(expected)
         if r["event"] != "commit":
             continue
-        require(r["status"] == "RECORDED", "unaccepted decision")
+        if replay:
+            replay.apply(r)
+        else:
+            require(r["status"] == "RECORDED", "unaccepted decision")
         act = r["action"]
-        if act != "wait":
+        if act != "wait" and r["status"] == "RECORDED":
             rev += 1
         require(rev == r["revision"], "unexpected revision")
         destination = r["target"]
@@ -142,17 +237,22 @@ def audit(path, *, allow_partial=False):
                 ),
                 "offer mismatch",
             )
-        if act == "reprice":
+        if act == "reprice" and r["status"] == "RECORDED":
             current[destination] = r["args"]["amount"]
         commits.append(
-            dict(
-                round=r["round"],
-                role=role,
-                action=act,
-                to=destination,
-                args=r["args"],
-                revision=rev,
-            )
+            {
+                "round": r["round"],
+                "role": role,
+                "action": act,
+                "to": destination,
+                "args": r["args"],
+                "revision": rev,
+            }
+        )
+    if replay:
+        require(
+            scenario.world.export(scenario.world.head().version) == facts,
+            "trade replay mismatch",
         )
     rounds = max((c["round"] for c in commits), default=0)
     require(
@@ -186,25 +286,29 @@ def audit(path, *, allow_partial=False):
         ),
         "world mismatch",
     )
-    return dict(
-        complete=complete,
-        protocol=start.get("protocol", "indexed-v1"),
-        inputs=len(inputs),
-        message_checks=sum(map(len, seen.values())),
-        model=start["model"],
-        plugin=start["plugin"],
-        runtime=start["runtime"],
-        roles=roles,
-        results=dict(Counter(r["status"] for r in rows if r["event"] == "result")),
-        extra_calls=len(elapsed) - len(inputs),
-        invalid=sum(
+    return {
+        "complete": complete,
+        "protocol": start.get("protocol", "indexed-v1"),
+        "inputs": len(inputs),
+        "message_checks": (
+            sum(len(p.confirmed) for p in replay.progress.values())
+            if replay
+            else sum(map(len, seen.values()))
+        ),
+        "model": start["model"],
+        "plugin": start["plugin"],
+        "runtime": start["runtime"],
+        "roles": roles,
+        "results": dict(Counter(r["status"] for r in rows if r["event"] == "result")),
+        "extra_calls": len(elapsed) - len(inputs),
+        "invalid": sum(
             r["event"] == "invalid" or r.get("reason") == "schema" for r in rows
         ),
-        usage=usage or None,
-        tool_calls=sum(r["tools"] for r in rows if r["event"] == "result"),
-        last_action_sec=max(r["seconds"] for r in rows if r["event"] == "commit"),
-        confirmed_cleanup=complete,
-        act_seconds_by_round=[
+        "usage": usage or None,
+        "tool_calls": sum(r["tools"] for r in rows if r["event"] == "result"),
+        "last_action_sec": max(r["seconds"] for r in rows if r["event"] == "commit"),
+        "confirmed_cleanup": complete,
+        "act_seconds_by_round": [
             round(
                 sum(
                     r["elapsed"]
@@ -215,15 +319,15 @@ def audit(path, *, allow_partial=False):
             )
             for i in range(1, rounds + 1)
         ],
-        median_sec=round(median(elapsed), 2) if elapsed else None,
-        max_sec=round(max(elapsed), 2) if elapsed else None,
-        startup_sec=max(r["seconds"] for r in rows if r["event"] == "ready"),
-        agent_sec=round(sum(elapsed), 2),
-        total_sec=rows[-1]["seconds"],
-        actions=dict(Counter(c["action"] for c in commits if c["role"] != "M1")),
-        prices=current,
-        commits=commits,
-    )
+        "median_sec": round(median(elapsed), 2) if elapsed else None,
+        "max_sec": round(max(elapsed), 2) if elapsed else None,
+        "startup_sec": max(r["seconds"] for r in rows if r["event"] == "ready"),
+        "agent_sec": round(sum(elapsed), 2),
+        "total_sec": rows[-1]["seconds"],
+        "actions": dict(Counter(c["action"] for c in commits if c["role"] != "M1")),
+        "prices": current,
+        "commits": commits,
+    }
 
 
 def edges_of_kind(root, role, kind):
