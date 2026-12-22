@@ -68,6 +68,8 @@ def select(root, scope):
 
 class MarketPolicy:
     def facts(self, ctx):
+        if "current_day" in ctx.readonly_snapshot:
+            return "market.v3", ctx.readonly_snapshot
         return (
             "market.v2" if "tick" in ctx.readonly_snapshot else "market.v1"
         ), ctx.readonly_snapshot
@@ -81,6 +83,8 @@ class MarketPolicy:
                 yield OptionDraft("reprice", f"调整 {key} 挂牌价", "money.v1", key)
 
     def feedback(self, ctx, result):
+        if result.status == "rejected" and result.reason in trading.DIAGNOSTICS:
+            return FeedbackDraft(result.reason, result.data)
         return FeedbackDraft(
             {
                 "accepted": "RECORDED",
@@ -118,6 +122,7 @@ def build(
     open_market=False,
     commitments=None,
     information=None,
+    checked=False,
 ):
     tx = commitments
     if information and tx:
@@ -224,10 +229,22 @@ def build(
         information.communication = communication
         ops.extend(information.rules.initial(ROLES))
     world.commit(ChangeSet(world.head().version, "init", ops))
+    extra = {}
+    if checked:
+        home = dict(VIEW["homes"][0])
+        home["earliest_delivery_day"] = home.pop("days")
+        extra["market.v3"] = {
+            **VIEW,
+            **trading.TRADE_VIEW,
+            "homes": (home,),
+            "current_day": int,
+        }
+        extra.update({"receipt." + k: v for k, v in trading.DIAGNOSTICS.items()})
     codec = Codec(
         Schemas(
             {
                 **(comm.SCHEMAS if chat else {}),
+                **extra,
                 "market.v1": VIEW,
                 **(information.schemas if information else {}),
                 **(
@@ -245,6 +262,10 @@ def build(
 
     def project(root, scope):
         facts = select(root, scope)
+        if checked:
+            facts["current_day"] = facts["tick"]
+            for home in facts["homes"]:
+                home["earliest_delivery_day"] = home.pop("days")
         if tx and not tx.allowed(root, scope.role_id):
             facts.update(agreements=[], available=0, held=0)
         return facts

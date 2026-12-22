@@ -277,6 +277,8 @@ class CommitmentService:
                 author = get(root, old["thread"], "tx.offer")["author"]
                 require(subject in t.targets(root, author))
             plan = t.expand(root, author, subject, args)
+            if t.check_action:
+                t.check_action(root, cmd, author, subject, args)
             require(
                 t.timed or not (plan.due or plan.expires or plan.condition_by),
                 "INVALID_TERMS",
@@ -289,7 +291,10 @@ class CommitmentService:
                 t = self.templates[offer["template"]]
                 author = get(root, offer["thread"], "tx.offer")["author"]
                 require(offer["target"] in t.targets(root, author), "CANNOT_MATCH")
-                plan = t.expand(root, author, offer["target"], get(root, target, t.key))
+                terms = get(root, target, t.key)
+                plan = t.expand(root, author, offer["target"], terms)
+                if t.check_action:
+                    t.check_action(root, cmd, author, offer["target"], terms)
                 require(
                     tuple(sorted(plan.required)) == offer["required"]
                     and tuple(map(asdict, plan.legs)) == offer["legs"]

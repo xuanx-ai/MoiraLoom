@@ -96,3 +96,59 @@ def test_live_choice_revocation_and_timeout():
             seat.registry.invoke(seat.binding, denied.request_id, None, timeout=0)
         )
     assert before is seat.instance.world.head()
+
+
+@pytest.mark.parametrize(
+    "role,amount,deadline,code",
+    [
+        ("A", 860000, 31, "INSUFFICIENT_FUNDS"),
+        ("B", 840000, 25, "DELIVERY_WINDOW_INVALID"),
+        ("B", 840000, 30, "DELIVERY_WINDOW_INVALID"),
+        ("B", 840000, 31, "RECORDED"),
+    ],
+)
+def test_live_preflight(role, amount, deadline, code):
+    from scenarios.real_estate.investigation import CHECKED_MARKET
+
+    h = WorldManager()
+    key = h.create(CHECKED_MARKET, "p", role)
+    app = h._get(key, "p").instance
+    before = app.world.head()
+    req = plain(h.request(key, "p"))
+    facts = req["view"]["facts"]
+    home = next(x for x in facts["homes"] if x["id"] == "H5")
+    assert home["earliest_delivery_day"] == 30 and "days" not in home
+    assert facts["current_day"] == 0
+
+    def offer(req, price, day):
+        raw = named_choice(
+            json.dumps(
+                {
+                    "action": "tx.propose:H5",
+                    "amount": price,
+                    "unit": "CNY",
+                    "payment_mode": "cash",
+                    "expires": 3,
+                    "delivery_by": day,
+                }
+            ),
+            req,
+        )
+        return h.respond(key, "p", app.codec.decode(raw))
+
+    receipt = offer(req, amount, deadline)
+    assert receipt.code == code
+    if code != "RECORDED":
+        assert app.world.head() is before
+        if role == "A":
+            assert receipt.detail == {
+                "available": 400000,
+                "required": 860000,
+                "shortfall": 460000,
+            }
+        else:
+            assert receipt.detail == {
+                "earliest_delivery_day": 30,
+                "deadline_exclusive": deadline,
+            }
+        assert offer(plain(h.request(key, "p")), 390000, 31).code == "RECORDED"

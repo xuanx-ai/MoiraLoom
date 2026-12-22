@@ -89,14 +89,14 @@ def prompt(request, previous, turn):
                     if "speaker" not in m and m.get("status") != "CLAIM"
                 ],
                 "option_labels": details,
-                "days": DAYS if info else [],
+                "round_start_days": DAYS if info else [],
                 "previous": previous,
                 "actions": list(actions(request)),
             }
         )
         + (
             """
-只用本角色已获得的资料。未知就说未知或求证，不编造房况、买家、报价、时限、凭证或已做的事。陈述和传闻未经核实，自己的推断、意愿与已知事实要区分。无发现不代表不存在。只在当前菜单内行动，私人资料谨慎分享。days数组是各轮日期，一轮仅一个动作，贷款尚未实现。你自行决定是否调查、谈判、等待、退出或交易。菜单后缀数字每轮变化，照抄当前action。
+只用本角色已获得的资料。未知就说未知或求证，不编造房况、买家、报价、时限、凭证或已做的事。陈述和传闻未经核实，自己的推断、意愿与已知事实要区分。无发现不代表不存在。只在当前菜单内行动，私人资料谨慎分享。round_start_days数组是各轮世界日期，round仅为决策轮次。current_day和tick均为当前世界日。earliest_delivery_day是最早交钥匙日（含），不是挂牌天数。全款报价不能超过自己available，delivery_by必须严格晚于最早交钥匙日。拒绝时只采用回执明确给出的原因，TERMS_UNMET仅指条件未满足，不推测他人余额。每轮日期可能跳跃，一轮仅一个动作，贷款尚未实现。你自行决定是否调查、谈判、等待、退出或交易。菜单后缀数字每轮变化，照抄当前action。
 info.search附query回查自己已获材料。info.ask附text询问房东。info.answer附text、predicate和value，允许days(数字字符串)、leak、mold、leak_history(yes/no/unknown)、method(replace/unknown)，只在有依据时回答，也可decline。info.investigate附query、max_cost和max_ticks整数上限，查询明确问题。档案可查报修、维修方法、发票、挂牌，现场可看橱柜受潮，检测可验管道渗漏，通用能力不意味着任何房源存在问题。标签数字为费用/耗时，付费项目需下一次单独accept_cost，报价两天失效。info.verify核对陈述与同项证据。info.disclose分享，info.cancel取消。其他info动作只填action。每轮先看上轮回执，RECORDED仅表示动作登记。
 """
             if info
@@ -104,7 +104,7 @@ info.search附query回查自己已获材料。info.ask附text询问房东。info
         )
         + (
             """
-交易菜单以当前条款和产权为准。tx.propose:房号 或 tx.counter:提案号 必须附上 "amount":整数元,"unit":"CNY","payment_mode":"cash","expires":失效日,"delivery_by":交割截止日。当前日<失效日<=交割截止日，截止当日不可交割。tx.submit_proof:义务号 附 "evidence_ref":"keys:房号"，仅在当前日>=房源days时执行。其他tx动作只填action。"""
+交易菜单以当前条款和产权为准。tx.propose:房号 或 tx.counter:提案号 必须附上 "amount":整数元,"unit":"CNY","payment_mode":"cash","expires":失效日,"delivery_by":交割截止日。当前日<失效日<=交割截止日，截止当日不可交割。tx.submit_proof:义务号 附 "evidence_ref":"keys:房号"，仅在当前日>=房源earliest_delivery_day（旧版days）时执行。其他tx动作只填action。"""
             if "agreements" in facts
             else ""
         )
@@ -263,7 +263,11 @@ class Live(RuntimeBridge):
 
     async def send_turn(self, sid, rid, data):
         *feedback, req = map(json.loads, data.splitlines())
-        content = prompt(req, feedback[0]["code"] if feedback else None, self.j.turn)
+        content = prompt(
+            req,
+            {k: feedback[0].get(k) for k in ("code", "detail")} if feedback else None,
+            self.j.turn,
+        )
         role = self.roles[sid]
         self.j.log(
             "input",
@@ -315,6 +319,7 @@ class RecordedHost(WorldManager):
             target=proposal.target,
             args=plain(proposal.validated_args),
             status=receipt.code,
+            detail=plain(receipt.detail) if receipt.detail is not None else None,
             revision=root.version.revision,
             observations=len(req.observations),
         )
@@ -336,10 +341,10 @@ async def play(args):
     connection = model()
     journal = Journal(args.output)
     host = RecordedHost(journal)
-    from scenarios.real_estate import INFORMATION_MARKET
+    from scenarios.real_estate.investigation import CHECKED_MARKET
 
     key = host.create(
-        INFORMATION_MARKET if args.information else TRADE_MARKET, "player", "M1"
+        CHECKED_MARKET if args.information else TRADE_MARKET, "player", "M1"
     )
     order = [r for r in ROLES if r != "M1"]
     journal.log(
@@ -349,7 +354,7 @@ async def play(args):
         runtime=ar.__version__,
         order=order,
         rounds=args.rounds,
-        protocol="info-v1" if args.information else "trade-v1",
+        protocol="info-v2" if args.information else "trade-v1",
         days_per_round=args.days_per_round,
     )
     with tempfile.TemporaryDirectory(prefix="moira-live-") as tmp:

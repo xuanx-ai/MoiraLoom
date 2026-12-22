@@ -137,15 +137,21 @@ class Housing:
                 yield i
 
 
-def investigation_market(ref, backend="bucket"):
+def investigation_market(ref, backend="bucket", *, checked=False):
     return build(
         ref,
         chat=True,
         open_market=True,
         backend=backend,
-        commitments=trading.service(),
+        commitments=trading.service(checked=checked),
+        checked=checked,
         information=InformationService(Housing()),
     )
 
 
 INFORMATION_MARKET = Scenario("information_market", "0.1", investigation_market)
+
+
+CHECKED_MARKET = Scenario(
+    "information_market", "0.2", lambda ref: investigation_market(ref, checked=True)
+)

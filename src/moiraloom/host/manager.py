@@ -11,6 +11,7 @@ from uuid import uuid4
 from .. import commitments as tx
 from .. import communication as comm
 from .. import information as info
+from ..actions import ActionRejected
 from ..contracts.codec import Codec
 from ..contracts.internal import Binding, BoundProposal, Scope
 from ..contracts.messages import Decision, DecisionRequest
@@ -361,6 +362,7 @@ class WorldManager:
     def _commit(self, session, rid):
         registry, binding, app = session.registry, session.binding, session.instance
         proposal = registry.submit(binding, rid)
+        reason, detail = "", {}
         root = app.world.head()
         if root.version.revision != proposal.base_revision:
             status = "refresh"
@@ -384,6 +386,8 @@ class WorldManager:
                     ),
                 )
                 status = "accepted"
+            except ActionRejected as error:
+                status, reason, detail = "rejected", str(error), error.detail
             except WorldError as error:
                 status = "refresh" if str(error) == "STALE_BASE" else "rejected"
         else:
@@ -409,7 +413,7 @@ class WorldManager:
             self._context(session),
             session.delivery,
             proposal.request_id,
-            InternalResult(status, "", {}),
+            InternalResult(status, reason, detail),
         )
         registry.complete(proposal, receipt)
         if status == "accepted" and (

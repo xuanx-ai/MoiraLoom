@@ -93,6 +93,8 @@ class Template:
     verify: Callable  # (root, duty, evidence_ref) -> bool
     unilateral: bool = False
     timed: bool = True
+    # Called with root, command, original author, subject and terms.
+    check_action: Callable | None = None
 
 
 def require(ok, code="UNAVAILABLE"):

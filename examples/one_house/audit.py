@@ -7,6 +7,7 @@ from pathlib import Path
 from statistics import median
 
 from moiraloom import communication as comm
+from moiraloom.actions import ActionRejected
 from moiraloom.communication.catalog import edges, target
 from moiraloom.contracts.codec import plain
 from moiraloom.contracts.internal import Binding, BoundProposal, Scope
@@ -111,8 +112,14 @@ class TradeReplay:
                 self.world.commit(change, proposal=p, authorize=lambda _: True)
         except WorldError as error:
             r["replay_reason"] = str(error)
+            if isinstance(error, ActionRejected):
+                require(r.get("detail") == error.detail, "unexpected rejection detail")
             require(
-                r["status"] == "NOT_AVAILABLE" and root is self.world.head(),
+                r["status"]
+                == (
+                    str(error) if isinstance(error, ActionRejected) else "NOT_AVAILABLE"
+                )
+                and root is self.world.head(),
                 "unexpected rejection",
             )
         else:
@@ -129,11 +136,19 @@ def audit(path, *, allow_partial=False):
     facts = (path / "world.json").read_bytes()
     ref = WorldRef(**json.loads(facts)["version"]["ref"])
     from scenarios.real_estate import INFORMATION_MARKET
+    from scenarios.real_estate.investigation import CHECKED_MARKET
 
-    information = rows[0].get("protocol") == "info-v1"
+    checked = rows[0].get("protocol") == "info-v2"
+    information = checked or rows[0].get("protocol") == "info-v1"
     trade = information or rows[0].get("protocol") == "trade-v1"
     scenario = (
-        INFORMATION_MARKET if information else TRADE_MARKET if trade else OPEN_MARKET
+        CHECKED_MARKET
+        if checked
+        else INFORMATION_MARKET
+        if information
+        else TRADE_MARKET
+        if trade
+        else OPEN_MARKET
     ).build(ref)
     replay = TradeReplay(scenario) if trade else None
     root = World.from_snapshot(scenario.world.catalog, facts).head()

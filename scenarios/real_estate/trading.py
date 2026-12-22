@@ -1,5 +1,8 @@
 """Simulation-only cash purchase and handover policy."""
 
+from dataclasses import replace
+
+from moiraloom.actions import ActionRejected, TimeWindow
 from moiraloom.commitments import CommitmentService, Leg, Plan, Template, account
 from moiraloom.commitments.model import CLOCK, get, require, rows
 from moiraloom.commitments.service import signed
@@ -74,8 +77,50 @@ def verify(root, duty, evidence):
 PURCHASE = Template("purchase.v1", FIELDS, targets, expand, verify)
 
 
-def service():
-    return CommitmentService([PURCHASE])
+DIAGNOSTICS = {
+    "INSUFFICIENT_FUNDS": {"available": int, "required": int, "shortfall": int},
+    "DELIVERY_WINDOW_INVALID": {
+        "earliest_delivery_day": int,
+        "deadline_exclusive": int,
+    },
+    "TERMS_UNMET": {},
+    "INVALID_EXPIRY": {},
+}
+
+
+def check_purchase(root, cmd, buyer, home, terms):
+    now = get(root, CLOCK, CLOCK)["tick"]
+    earliest = get(root, home, "listing")["days"]
+    deadline = terms["delivery_by"]
+    if not now < terms["expires"] <= deadline:
+        raise ActionRejected("INVALID_EXPIRY")
+    if not TimeWindow(earliest, deadline).possible_at(now):
+        raise ActionRejected(
+            "DELIVERY_WINDOW_INVALID",
+            earliest_delivery_day=earliest,
+            deadline_exclusive=deadline,
+        )
+    own = cmd.binding.scope.role_id == buyer
+    # A seller must never be able to probe the buyer's balance with a counter.
+    if not own and cmd.kind != "tx.consent":
+        return
+    balance = get(root, "cash." + buyer, "tx.balance")
+    available = balance["total"] - balance["held"]
+    required = terms["amount"]
+    if required > available:
+        if not own:
+            raise ActionRejected("TERMS_UNMET")
+        raise ActionRejected(
+            "INSUFFICIENT_FUNDS",
+            available=available,
+            required=required,
+            shortfall=required - available,
+        )
+
+
+def service(*, checked=False):
+    template = replace(PURCHASE, check_action=check_purchase) if checked else PURCHASE
+    return CommitmentService([template], version="2" if checked else "1")
 
 
 def balances(roles):

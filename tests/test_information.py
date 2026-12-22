@@ -37,8 +37,8 @@ QUERY = {"query": "放水检查接头", "max_ticks": 2, "max_cost": 800}
 
 
 class Game:
-    def __init__(self, backend):
-        self.app = investigation_market(REF, backend)
+    def __init__(self, backend, *, checked=False):
+        self.app = investigation_market(REF, backend, checked=checked)
         self.w = self.app.world
         self.s = self.app.information
         self.ref = REF
@@ -681,8 +681,14 @@ def test_demo():
     assert ("verdict", "资料核验", "contradicted") in result["items"]
 
 
-def test_shared_budget(g):
-    g.start()
+@pytest.mark.parametrize(
+    "checked,counter", [(True, False), (False, False), (True, True)]
+)
+def test_shared_budget(g, checked, counter):
+    if checked:
+        g = Game(g.w.backend, checked=True)
+    else:
+        g.start()
     tx = g.app.commitments
 
     def order(role, kind, target, terms):
@@ -691,7 +697,7 @@ def test_shared_budget(g):
         )
         cmd = BoundProposal(
             g.ctx(role).binding,
-            "buy." + role,
+            "buy." + role + kind,
             g.root.version.revision,
             1,
             kind,
@@ -712,8 +718,36 @@ def test_shared_budget(g):
             "delivery_by": 30,
         },
     )
-    with pytest.raises(WorldError, match="CANNOT_MATCH"):
+    if counter:
+        # The seller can counter above a private balance. Only A sees the gap.
+        result = order(
+            "S1",
+            "tx.counter",
+            result["offer"],
+            {
+                "amount": 860000,
+                "unit": "CNY",
+                "payment_mode": "cash",
+                "expires": 3,
+                "delivery_by": 30,
+            },
+        )
+        before = g.root
+        with pytest.raises(WorldError, match="INSUFFICIENT_FUNDS") as caught:
+            order("A", "tx.consent", result["offer"], {})
+        assert caught.value.detail["shortfall"] == 460000
+        assert g.root is before
+        return
+    if checked:
+        g.start()  # funds reserved after the quote
+    before = g.root
+    with pytest.raises(
+        WorldError, match="TERMS_UNMET" if checked else "CANNOT_MATCH"
+    ) as caught:
         order("S1", "tx.consent", result["offer"], {})
+    if checked:
+        assert caught.value.detail == {}
+    assert g.root is before
     assert g.balance() == (400000, 800)
     g.act("A", "cancel")
     order("S1", "tx.consent", result["offer"], {})
