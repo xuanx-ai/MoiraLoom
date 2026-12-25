@@ -1,0 +1,1239 @@
+{
+  "summary": {
+    "usage": {
+      "prompt_tokens": 1211667,
+      "completion_tokens": 37404,
+      "total_tokens": 1249071,
+      "prompt_cache_hit_tokens": 1041024,
+      "prompt_cache_miss_tokens": 170643
+    },
+    "median": 2.016,
+    "p95": 5.484,
+    "count": {
+      "info.investigate": 7,
+      "info.ask": 2,
+      "send_message": 61,
+      "info.answer": 2,
+      "wait": 17,
+      "info.accept_cost": 1,
+      "reprice": 7,
+      "info.search": 2,
+      "tx.propose": 4,
+      "info.disclose": 2,
+      "tx.counter": 5,
+      "info.verify": 1,
+      "tx.consent": 1
+    }
+  },
+  "live": [
+    {
+      "mode": "live",
+      "pid": 22724,
+      "limit_mib": 512,
+      "actions": [
+        {
+          "turn": 1,
+          "role": "A",
+          "kind": "info.investigate",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 1,
+          "role": "B",
+          "kind": "info.ask",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 1,
+          "role": "S1",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 1,
+          "role": "S2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 1,
+          "role": "S3",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 1,
+          "role": "S4",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 1,
+          "role": "S5",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 1,
+          "role": "M2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 2,
+          "role": "A",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 2,
+          "role": "B",
+          "kind": "info.investigate",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 2,
+          "role": "S1",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 2,
+          "role": "S2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 2,
+          "role": "S3",
+          "kind": "info.answer",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 2,
+          "role": "S4",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 2,
+          "role": "S5",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 2,
+          "role": "M2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 3,
+          "role": "A",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 3,
+          "role": "B",
+          "kind": "info.investigate",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 3,
+          "role": "S1",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 3,
+          "role": "S2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 3,
+          "role": "S3",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 3,
+          "role": "S4",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 3,
+          "role": "S5",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 3,
+          "role": "M2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 4,
+          "role": "A",
+          "kind": "info.investigate",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 4,
+          "role": "B",
+          "kind": "info.investigate",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 4,
+          "role": "S1",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 4,
+          "role": "S2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 4,
+          "role": "S3",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 4,
+          "role": "S4",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 4,
+          "role": "S5",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 4,
+          "role": "M2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 5,
+          "role": "A",
+          "kind": "info.investigate",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 5,
+          "role": "B",
+          "kind": "info.accept_cost",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 5,
+          "role": "S1",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 5,
+          "role": "S2",
+          "kind": "reprice",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 5,
+          "role": "S3",
+          "kind": "info.search",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 5,
+          "role": "S4",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 5,
+          "role": "S5",
+          "kind": "reprice",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 5,
+          "role": "M2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 6,
+          "role": "A",
+          "kind": "info.investigate",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 6,
+          "role": "B",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 6,
+          "role": "S1",
+          "kind": "info.search",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 6,
+          "role": "S2",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 6,
+          "role": "S3",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 6,
+          "role": "S4",
+          "kind": "reprice",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 6,
+          "role": "S5",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 6,
+          "role": "M2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 7,
+          "role": "A",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 7,
+          "role": "B",
+          "kind": "tx.propose",
+          "code": "RECORDED",
+          "args": {
+            "amount": 740000,
+            "unit": "CNY",
+            "payment_mode": "cash",
+            "expires": 8,
+            "delivery_by": 80
+          }
+        },
+        {
+          "turn": 7,
+          "role": "S1",
+          "kind": "info.disclose",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 7,
+          "role": "S2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 7,
+          "role": "S3",
+          "kind": "tx.counter",
+          "code": "RECORDED",
+          "args": {
+            "amount": 800000,
+            "unit": "CNY",
+            "payment_mode": "cash",
+            "expires": 8,
+            "delivery_by": 80
+          }
+        },
+        {
+          "turn": 7,
+          "role": "S4",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 7,
+          "role": "S5",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 7,
+          "role": "M2",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        }
+      ],
+      "peak_mib": 28.59,
+      "seconds": 136.187,
+      "calls": 57,
+      "invalid": 1,
+      "usage": {
+        "prompt_tokens": 326666,
+        "completion_tokens": 19279,
+        "total_tokens": 345945,
+        "prompt_cache_hit_tokens": 242432,
+        "prompt_cache_miss_tokens": 84234
+      },
+      "latencies": [
+        4.797,
+        4.094,
+        2.062,
+        1.875,
+        5.125,
+        4.328,
+        2.25,
+        1.5,
+        5.172,
+        1.297,
+        1.14,
+        1.578,
+        1.313,
+        1.953,
+        1.047,
+        1.188,
+        3.282,
+        1.719,
+        1.421,
+        2.266,
+        1.5,
+        1.687,
+        0.828,
+        2.516,
+        1.781,
+        2.016,
+        2.25,
+        2.937,
+        1.25,
+        1.454,
+        1.406,
+        1.75,
+        3.0,
+        4.062,
+        0.859,
+        2.016,
+        1.25,
+        2.125,
+        1.094,
+        3.844,
+        1.5,
+        5.484,
+        1.5,
+        1.859,
+        1.64,
+        1.469,
+        1.36,
+        1.516,
+        4.297,
+        9.547,
+        2.688,
+        1.719,
+        1.266,
+        2.281,
+        3.531,
+        1.203,
+        3.641
+      ],
+      "stored": 56
+    },
+    {
+      "mode": "live",
+      "pid": 20892,
+      "limit_mib": 512,
+      "actions": [
+        {
+          "turn": 8,
+          "role": "A",
+          "kind": "info.ask",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 8,
+          "role": "B",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 8,
+          "role": "S1",
+          "kind": "info.answer",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 8,
+          "role": "S2",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 8,
+          "role": "S3",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 8,
+          "role": "S4",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 8,
+          "role": "S5",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 8,
+          "role": "M2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 9,
+          "role": "A",
+          "kind": "info.verify",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 9,
+          "role": "B",
+          "kind": "tx.propose",
+          "code": "RECORDED",
+          "args": {
+            "amount": 770000,
+            "unit": "CNY",
+            "payment_mode": "cash",
+            "expires": 10,
+            "delivery_by": 80
+          }
+        },
+        {
+          "turn": 9,
+          "role": "S1",
+          "kind": "info.disclose",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 9,
+          "role": "S2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 9,
+          "role": "S3",
+          "kind": "tx.counter",
+          "code": "RECORDED",
+          "args": {
+            "amount": 795000,
+            "unit": "CNY",
+            "payment_mode": "cash",
+            "expires": 11,
+            "delivery_by": 80
+          }
+        },
+        {
+          "turn": 9,
+          "role": "S4",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 9,
+          "role": "S5",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 9,
+          "role": "M2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 10,
+          "role": "A",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 10,
+          "role": "B",
+          "kind": "tx.counter",
+          "code": "RECORDED",
+          "args": {
+            "amount": 780000,
+            "unit": "CNY",
+            "payment_mode": "cash",
+            "expires": 12,
+            "delivery_by": 80
+          }
+        },
+        {
+          "turn": 10,
+          "role": "S1",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 10,
+          "role": "S2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 10,
+          "role": "S3",
+          "kind": "tx.counter",
+          "code": "RECORDED",
+          "args": {
+            "amount": 790000,
+            "unit": "CNY",
+            "payment_mode": "cash",
+            "expires": 12,
+            "delivery_by": 80
+          }
+        },
+        {
+          "turn": 10,
+          "role": "S4",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 10,
+          "role": "S5",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 10,
+          "role": "M2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 11,
+          "role": "A",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 11,
+          "role": "B",
+          "kind": "tx.propose",
+          "code": "RECORDED",
+          "args": {
+            "amount": 790000,
+            "unit": "CNY",
+            "payment_mode": "cash",
+            "expires": 17,
+            "delivery_by": 80
+          }
+        },
+        {
+          "turn": 11,
+          "role": "S1",
+          "kind": "reprice",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 11,
+          "role": "S2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 11,
+          "role": "S3",
+          "kind": "tx.consent",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 11,
+          "role": "S4",
+          "kind": "reprice",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 11,
+          "role": "S5",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 11,
+          "role": "M2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 12,
+          "role": "A",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 12,
+          "role": "B",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 12,
+          "role": "S1",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 12,
+          "role": "S2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 12,
+          "role": "S3",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 12,
+          "role": "S4",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 12,
+          "role": "S5",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 12,
+          "role": "M2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 13,
+          "role": "A",
+          "kind": "tx.propose",
+          "code": "RECORDED",
+          "args": {
+            "amount": 400000,
+            "unit": "CNY",
+            "payment_mode": "cash",
+            "expires": 27,
+            "delivery_by": 55
+          }
+        },
+        {
+          "turn": 13,
+          "role": "B",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 13,
+          "role": "S1",
+          "kind": "tx.counter",
+          "code": "RECORDED",
+          "args": {
+            "amount": 920000,
+            "unit": "CNY",
+            "payment_mode": "cash",
+            "expires": 27,
+            "delivery_by": 55
+          }
+        },
+        {
+          "turn": 13,
+          "role": "S2",
+          "kind": "reprice",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 13,
+          "role": "S3",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 13,
+          "role": "S4",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 13,
+          "role": "S5",
+          "kind": "reprice",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 13,
+          "role": "M2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 14,
+          "role": "A",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 14,
+          "role": "B",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 14,
+          "role": "S1",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 14,
+          "role": "S2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 14,
+          "role": "S3",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 14,
+          "role": "S4",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 14,
+          "role": "S5",
+          "kind": "wait",
+          "code": "RECORDED",
+          "args": {}
+        },
+        {
+          "turn": 14,
+          "role": "M2",
+          "kind": "send_message",
+          "code": "RECORDED",
+          "args": {}
+        }
+      ],
+      "peak_mib": 30.57,
+      "seconds": 142.735,
+      "calls": 56,
+      "invalid": 0,
+      "usage": {
+        "prompt_tokens": 885001,
+        "completion_tokens": 18125,
+        "total_tokens": 903126,
+        "prompt_cache_hit_tokens": 798592,
+        "prompt_cache_miss_tokens": 86409
+      },
+      "latencies": [
+        2.688,
+        6.11,
+        1.969,
+        1.062,
+        1.516,
+        3.235,
+        2.438,
+        1.968,
+        1.796,
+        2.281,
+        1.266,
+        1.578,
+        1.657,
+        1.343,
+        1.203,
+        2.391,
+        10.703,
+        2.843,
+        2.688,
+        2.343,
+        1.953,
+        2.297,
+        2.313,
+        3.156,
+        3.469,
+        3.25,
+        2.64,
+        2.125,
+        1.5,
+        2.203,
+        1.766,
+        1.453,
+        2.266,
+        2.219,
+        2.703,
+        1.484,
+        1.421,
+        1.922,
+        2.203,
+        3.359,
+        6.016,
+        2.765,
+        2.469,
+        2.016,
+        1.375,
+        2.265,
+        2.344,
+        2.453,
+        6.422,
+        1.719,
+        2.844,
+        1.391,
+        2.015,
+        3.266,
+        1.625,
+        2.109
+      ],
+      "stored": 112
+    }
+  ],
+  "canary": [
+    {
+      "mode": "recall",
+      "pid": 9456,
+      "limit_mib": 1024,
+      "passed": 4,
+      "total": 4,
+      "peak_mib": 19.26,
+      "seconds": 3.844,
+      "calls": 4,
+      "invalid": 0,
+      "usage": {
+        "prompt_tokens": 302,
+        "completion_tokens": 340,
+        "total_tokens": 642,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 302
+      },
+      "latencies": [
+        0.938,
+        0.921,
+        1.11,
+        0.875
+      ],
+      "stored": 4
+    },
+    {
+      "mode": "seed",
+      "pid": 24260,
+      "limit_mib": 1024,
+      "passed": 4,
+      "total": 4,
+      "peak_mib": 19.53,
+      "seconds": 3.234,
+      "calls": 4,
+      "invalid": 0,
+      "usage": {
+        "prompt_tokens": 238,
+        "completion_tokens": 82,
+        "total_tokens": 320,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 238
+      },
+      "latencies": [
+        0.797,
+        0.734,
+        0.844,
+        0.844
+      ],
+      "stored": 4
+    }
+  ],
+  "native": [
+    {
+      "mode": "native",
+      "pid": 8512,
+      "limit_mib": 1024,
+      "matched": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "turn_seconds": [
+        33.594,
+        4.39,
+        1.719,
+        1.906
+      ],
+      "sandbox": true,
+      "cleanup": true,
+      "peak_mib": 344.74,
+      "seconds": 63.953,
+      "calls": 4,
+      "invalid": 0,
+      "usage": {},
+      "latencies": [],
+      "stored": 0
+    },
+    {
+      "mode": "native",
+      "pid": 15400,
+      "limit_mib": 512,
+      "matched": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "turn_seconds": [
+        2.875,
+        1.812,
+        1.406,
+        1.532
+      ],
+      "sandbox": true,
+      "cleanup": true,
+      "peak_mib": 334.39,
+      "seconds": 20.765,
+      "calls": 4,
+      "invalid": 0,
+      "usage": {},
+      "latencies": [],
+      "stored": 0
+    }
+  ],
+  "scale": [
+    {
+      "mode": "load",
+      "pid": 6572,
+      "limit_mib": 512,
+      "initial_mib": 17.23,
+      "worlds": 1,
+      "peak_mib": 20.01,
+      "seconds": 0.125,
+      "calls": 16,
+      "invalid": 0,
+      "usage": {},
+      "latencies": [],
+      "stored": 16,
+      "rounds": 2
+    },
+    {
+      "mode": "load",
+      "pid": 18984,
+      "limit_mib": 512,
+      "initial_mib": 21.21,
+      "worlds": 10,
+      "peak_mib": 25.2,
+      "seconds": 1.047,
+      "calls": 160,
+      "invalid": 0,
+      "usage": {},
+      "latencies": [],
+      "stored": 160,
+      "rounds": 2
+    },
+    {
+      "mode": "load",
+      "pid": 25096,
+      "limit_mib": 512,
+      "initial_mib": 52.35,
+      "worlds": 100,
+      "peak_mib": 56.73,
+      "seconds": 9.156,
+      "calls": 1600,
+      "invalid": 0,
+      "usage": {},
+      "latencies": [],
+      "stored": 1600,
+      "rounds": 2
+    },
+    {
+      "mode": "load",
+      "pid": 24944,
+      "limit_mib": 1024,
+      "initial_mib": 17.12,
+      "worlds": 1,
+      "peak_mib": 19.79,
+      "seconds": 0.094,
+      "calls": 16,
+      "invalid": 0,
+      "usage": {},
+      "latencies": [],
+      "stored": 16,
+      "rounds": 2
+    },
+    {
+      "mode": "load",
+      "pid": 16632,
+      "limit_mib": 1024,
+      "initial_mib": 21.07,
+      "worlds": 10,
+      "peak_mib": 25.49,
+      "seconds": 0.906,
+      "calls": 160,
+      "invalid": 0,
+      "usage": {},
+      "latencies": [],
+      "stored": 160,
+      "rounds": 2
+    },
+    {
+      "mode": "load",
+      "pid": 10368,
+      "limit_mib": 1024,
+      "initial_mib": 52.3,
+      "worlds": 100,
+      "peak_mib": 56.45,
+      "seconds": 9.062,
+      "calls": 1600,
+      "invalid": 0,
+      "usage": {},
+      "latencies": [],
+      "stored": 1600,
+      "rounds": 2
+    }
+  ],
+  "long": [
+    {
+      "mode": "load",
+      "pid": 25232,
+      "limit_mib": 512,
+      "initial_mib": 52.52,
+      "worlds": 100,
+      "rounds": 14,
+      "peak_mib": 59.32,
+      "seconds": 59.485,
+      "calls": 11200,
+      "invalid": 0,
+      "usage": {},
+      "latencies": [],
+      "stored": 11200,
+      "sqlite_bytes": 59305984
+    }
+  ]
+}
