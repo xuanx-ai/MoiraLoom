@@ -11,13 +11,14 @@ requires-python = ">=3.10"
 license = {file = "LICENSE"}
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "agent-runtime==0.1.0", "hypothesis>=6.100", "immutables>=0.21,<1"]
+lightweight = ["httpx>=0.27,<1"]
+dev = ["httpx>=0.27,<1", "pytest>=8", "agent-runtime==0.1.0", "hypothesis>=6.100", "immutables>=0.21,<1"]
 agents = ["agent-runtime==0.1.0"]
 world-map = ["immutables>=0.21,<1"]
 
 [tool.setuptools.packages.find]
-where = ["src"]
-include = ["moiraloom*"]
+where = ["src", "."]
+include = ["moiraloom*", "scenarios.real_estate"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

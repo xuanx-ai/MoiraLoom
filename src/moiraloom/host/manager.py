@@ -134,14 +134,24 @@ class WorldManager:
         session.pending = None
         session.receipts.clear()
 
-    def _sync(self, seat):
-        app = seat.instance
-        root, role = app.world.head(), seat.binding.scope.role_id
-        rights = (
+    @staticmethod
+    def _rights(app, role):
+        root = app.world.head()
+        return (
             comm.access(root, role) if app.communication else None,
             app.commitments.allowed(root, role) if app.commitments else None,
             app.information.permissions(root, role) if app.information else None,
         )
+
+    def role_permissions(self, key, principal, role):
+        """Trusted host only. Never expose another role's access stamp to players."""
+        seat = self._get(key, principal)
+        if role not in seat.instance.roles:
+            raise ValueError("invalid role")
+        return self._rights(seat.instance, role)
+
+    def _sync(self, seat):
+        rights = self._rights(seat.instance, seat.binding.scope.role_id)
         if seat.permissions is not None and seat.permissions != rights:
             self._rotate(seat)
         seat.permissions = rights
@@ -459,6 +469,22 @@ class WorldManager:
         await seat.registry.notify(binding, rid, controller)
         return receipt
 
+    def advance(self, key, principal, tick):
+        """Advance the scenario clock only between decisions."""
+        seat = self._get(key, principal)
+        if seat.running or seat.attached or seat.pending is not None:
+            raise RuntimeError("BUSY")
+        app = seat.instance
+        if app.commitments is None:
+            raise ValueError("scenario has no commitment clock")
+        app.commitments.advance(app.world, tick)
+
+    async def agent_step(self, key, principal, plugin, role, profile, *, timeout=60.0):
+        """Run one ephemeral seat and release its binding before checkpointing."""
+        async with self.agents(key, principal, plugin, {role: profile}) as run:
+            (receipt,) = await run(timeout=timeout)
+        return receipt
+
     @asynccontextmanager
     async def agents(
         self, key, principal, plugin: AgentPlugin, profiles: Mapping[str, str]
@@ -521,8 +547,12 @@ class WorldManager:
                         raise RuntimeError("NOT_READY")
                     owner.running = True
                     try:
+                        results = []
                         for seat, controller in seats:
-                            await self._invoke(seat, controller, timeout)
+                            results.append(
+                                await self._invoke(seat, controller, timeout)
+                            )
+                        return tuple(results)
                     except BaseException:
                         # Retire this group after failure. Never replay earlier commits.
                         active = False
