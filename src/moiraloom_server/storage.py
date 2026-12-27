@@ -85,11 +85,22 @@ class Saves:
             raise ValueError("unexpected checkpoint")
         return state
 
-    def commit(self, state, expected):
+    def _check_managed(self, game, on_write):
+        if (
+            on_write is None
+            and self.db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='worlds'"
+            ).fetchone()
+            and self.db.execute("SELECT 1 FROM worlds WHERE game=?", (game,)).fetchone()
+        ):
+            raise Conflict("MANAGED_WORLD")
+
+    def commit(self, state, expected, *, on_write=None):
         game = state["game"]
         body = encode(state)
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
+            self._check_managed(game, on_write)
             if self.current(game) != expected or state["seq"] != (
                 0 if expected is None else expected + 1
             ):
@@ -103,6 +114,9 @@ class Saves:
                 (game, state["seq"] - 1),
             )
             self.db.execute("DELETE FROM candidate WHERE game=?", (game,))
+
+            if on_write:
+                on_write(state, expected)
 
     def lookup(self, game, seq, signature):
         row = self.db.execute(
@@ -118,10 +132,11 @@ class Saves:
             raise Conflict("CANDIDATE_CHANGED")
         return json.loads(body)
 
-    def stage(self, game, seq, signature, answer, usage):
+    def stage(self, game, seq, signature, answer, usage, *, on_write=None):
         body = encode([answer, usage])
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
+            self._check_managed(game, on_write)
             if (
                 self.current(game) != seq
                 or self.db.execute(
@@ -133,3 +148,5 @@ class Saves:
                 "INSERT INTO candidate VALUES(?,?,?,?,?)",
                 (game, seq, signature, body, digest(body)),
             )
+            if on_write:
+                on_write(usage)

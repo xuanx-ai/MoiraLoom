@@ -9,6 +9,13 @@ from urllib.parse import urlsplit
 import httpx
 
 
+class ProviderError(RuntimeError):
+    def __init__(self, status, retry_after=None):
+        super().__init__(f"MODEL_HTTP_{status}")
+        self.status = status
+        self.retry_after = retry_after
+
+
 class ChatClient:
     """One shared inference slot. Every request supplies its entire context."""
 
@@ -62,7 +69,9 @@ class ChatClient:
                 },
             ) as response:
                 if response.status_code != 200:
-                    raise RuntimeError(f"MODEL_HTTP_{response.status_code}")
+                    raise ProviderError(
+                        response.status_code, response.headers.get("retry-after")
+                    )
                 raw = bytearray()
                 async for part in response.aiter_bytes():
                     raw.extend(part)
