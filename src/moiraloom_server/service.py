@@ -154,6 +154,11 @@ class Service:
         row = self.q.world(owner, game)
         if row["state"] != "READY":
             raise Conflict("NOT_READY")
+        return self.projection(owner, game).request()
+
+    def projection(self, owner, game):
+        """Read the last committed seat, separate from the running worker."""
+        row = self.q.world(owner, game)
         now = self.q.clock()
         for gid, (at, gen, g) in list(self.views.items()):
             if now - at >= 600 or (
@@ -167,7 +172,7 @@ class Service:
         else:
             g = self.views.pop(game)[2]
         self.views[game] = (now, row["generation"], g)
-        return g.request()
+        return g
 
     def _admit(self, owner):
         n = self.q.db.execute(
@@ -207,6 +212,16 @@ class Service:
         if row["state"] != "READY" or gen != row["generation"] or q.clock() - at >= 600:
             raise Conflict("VIEW_CHANGED")
 
+        # Reject an old tab before entering the destructive commit/eviction path.
+        if seq != row["seq"] or g.seq != seq:
+            raise Conflict("VIEW_CHANGED")
+        request = g.request()
+        if (
+            decision.request_id != request.request_id
+            or decision.view_token != request.view.token
+        ):
+            raise Conflict("VIEW_CHANGED")
+
         def save(state, expected):
             fresh = q.world(owner, game)
             if fresh["generation"] != gen or fresh["state"] != "READY":
@@ -231,11 +246,18 @@ class Service:
         finally:
             self._drop(game)
 
-    def change(self, owner, game, action):
+    def change(self, owner, game, action, *, token=None, version=None):
         """Pause at a commit boundary. Resume or archive only detached seats."""
         q = self.q
         with q.write():
             w = q.world(owner, game)
+            if token is not None:
+                fp = digest(encode([action, version]))
+                if q.prior(owner, game, token, fp):
+                    return
+                if version != [w["seq"], w["generation"]]:
+                    raise Conflict("VIEW_CHANGED")
+                q.remember(owner, game, token, fp, {"action": action})
             current = w["state"]
             seq = w["seq"]
             gen = w["generation"] + 1

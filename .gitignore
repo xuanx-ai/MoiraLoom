@@ -224,3 +224,5 @@ __marimo__/
 
 # Private simulation traces
 .runs/
+
+/web/one-house/node_modules/

@@ -12,7 +12,9 @@ license = {file = "LICENSE"}
 
 [project.optional-dependencies]
 lightweight = ["httpx>=0.27,<1"]
-dev = ["httpx>=0.27,<1", "pytest>=8", "agent-runtime==0.1.0", "hypothesis>=6.100", "immutables>=0.21,<1"]
+web = ["fastapi>=0.115,<1", "uvicorn>=0.32,<1", "argon2-cffi>=23", "httpx>=0.27,<1"]
+browser = ["playwright>=1.49,<2"]
+dev = ["fastapi>=0.115,<1", "uvicorn>=0.32,<1", "argon2-cffi>=23", "httpx>=0.27,<1", "pytest>=8", "agent-runtime==0.1.0", "hypothesis>=6.100", "immutables>=0.21,<1"]
 agents = ["agent-runtime==0.1.0"]
 world-map = ["immutables>=0.21,<1"]
 
